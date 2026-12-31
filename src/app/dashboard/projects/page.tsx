@@ -1,4 +1,3 @@
-// src/app/dashboard/projects/page.tsx
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -46,21 +45,12 @@ const move = <T,>(list: T[], from: number, to: number): T[] => {
   return next;
 };
 
-/**
- * Projects shown in the app under Profile → «Проекты».
- *
- * The app renders exactly these fields (ProjectDetailsScreen): a horizontal
- * strip of images, the title, the description as plain text with line breaks,
- * and a list of links. The preview on the right mirrors that layout, so what is
- * edited here is what students see.
- */
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
-  /** null = nothing open, 'new' = creating, number = editing that id. */
   const [editingId, setEditingId] = useState<number | 'new' | null>(null);
   const [form, setForm] = useState<ProjectInput>(EMPTY);
   const [original, setOriginal] = useState<ProjectInput>(EMPTY);
@@ -93,7 +83,6 @@ export default function ProjectsPage() {
     load();
   }, [load]);
 
-  // Warn before leaving the page with unsaved edits.
   useEffect(() => {
     if (!dirty) return;
     const handler = (e: BeforeUnloadEvent) => {
@@ -143,8 +132,6 @@ export default function ProjectsPage() {
 
   const patch = (p: Partial<ProjectInput>) => setForm((prev) => ({ ...prev, ...p }));
 
-  // --- images -------------------------------------------------------------
-
   const uploadFiles = async (files: FileList | File[]) => {
     const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
     if (list.length === 0) {
@@ -176,8 +163,6 @@ export default function ProjectsPage() {
     setError(null);
   };
 
-  // --- links --------------------------------------------------------------
-
   const addLink = () => {
     const url = linkInput.trim();
     if (!isValidUrl(url)) {
@@ -192,8 +177,6 @@ export default function ProjectsPage() {
     setLinkInput('');
     setError(null);
   };
-
-  // --- save / delete ------------------------------------------------------
 
   const validationError = (): string | null => {
     if (!form.title.trim()) return 'Укажите название проекта';
@@ -220,7 +203,6 @@ export default function ProjectsPage() {
     try {
       if (editingId === 'new') {
         await createProject(payload);
-        // The create endpoint returns no id; the newest project is first.
         const res = await getProjects(1, 100);
         const list = res.data ?? [];
         setProjects(list);
@@ -273,8 +255,6 @@ export default function ProjectsPage() {
     );
   }, [projects, query]);
 
-  // --- render -------------------------------------------------------------
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -300,7 +280,6 @@ export default function ProjectsPage() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-6 items-start">
-        {/* ---- list ---- */}
         <section className={`rounded-xl glass border shadow-sm p-3 space-y-3 xl:sticky xl:top-4 ${editingId !== null ? 'hidden xl:block' : ''}`}>
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -344,7 +323,6 @@ export default function ProjectsPage() {
                   >
                     <div className="h-12 w-12 rounded-md bg-muted overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {cover ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={cover} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <FolderKanban className="h-5 w-5 text-muted-foreground" />
@@ -363,7 +341,6 @@ export default function ProjectsPage() {
           </ul>
         </section>
 
-        {/* ---- editor ---- */}
         {editingId === null ? (
           <section className="hidden xl:block rounded-xl glass border shadow-sm p-10 text-center text-muted-foreground">
             <FolderKanban className="h-10 w-10 mx-auto mb-3 opacity-60" />
@@ -382,7 +359,6 @@ export default function ProjectsPage() {
                 </button>
               </div>
 
-              {/* Title */}
               <div className="space-y-1">
                 <label className="text-sm font-medium">Название *</label>
                 <input
@@ -395,7 +371,6 @@ export default function ProjectsPage() {
                 <div className="text-xs text-muted-foreground text-right">{form.title.length}/255</div>
               </div>
 
-              {/* Description */}
               <div className="space-y-1">
                 <label className="text-sm font-medium">Описание *</label>
                 <textarea
@@ -408,7 +383,6 @@ export default function ProjectsPage() {
                 <div className="text-xs text-muted-foreground text-right">{form.description.length} символов</div>
               </div>
 
-              {/* Images */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-x-3">
                   <label className="text-sm font-medium">Картинки ({form.images.length})</label>
@@ -469,7 +443,6 @@ export default function ProjectsPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {form.images.map((src, i) => (
                       <div key={`${src}-${i}`} className="group relative rounded-lg overflow-hidden border bg-muted aspect-[4/3]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={src} alt="" className="h-full w-full object-cover" />
                         {i === 0 && (
                           <span className="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground">
@@ -518,7 +491,6 @@ export default function ProjectsPage() {
                 )}
               </div>
 
-              {/* Links */}
               <div className="space-y-3">
                 <label className="text-sm font-medium">Ссылки ({form.links.length})</label>
                 <div className="flex gap-2">
@@ -622,7 +594,6 @@ export default function ProjectsPage() {
   );
 }
 
-/** Mirrors the app's ProjectDetailsScreen layout. */
 function ProjectPreview({ project }: { project: ProjectInput }) {
   return (
     <aside className="2xl:sticky 2xl:top-4">
@@ -638,7 +609,6 @@ function ProjectPreview({ project }: { project: ProjectInput }) {
           {project.images.length > 0 && (
             <div className="flex gap-2 overflow-x-auto px-4 pb-3 snap-x">
               {project.images.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={i}
                   src={src}

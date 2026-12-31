@@ -16,7 +16,6 @@ interface AddExpenseModalProps {
   }) => Promise<void>;
 }
 
-// Tax is recorded via the dedicated tax flow, so it is not offered here.
 const SELECTABLE: ExpenseCategory[] = ['server', 'materials', 'salary', 'rent', 'other'];
 
 export function AddExpenseModal({ isOpen, onClose, onSubmit }: AddExpenseModalProps) {

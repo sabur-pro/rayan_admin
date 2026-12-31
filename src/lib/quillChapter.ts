@@ -1,35 +1,12 @@
-/**
- * Chapter markers for the Quill editors.
- *
- * A book's table of contents lives in the database (see src/lib/chapter.ts),
- * but each chapter needs a *position* inside the document. That position is an
- * invisible inline embed the admin drops at the cursor:
- *
- *     { insert: { chapter: "ch_a1b2c3" } }
- *
- * which serializes to `<span data-chapter="ch_a1b2c3"></span>`. The mobile
- * reader's converter (rayan/src/utils/quillDeltaToHtml.ts) preserves that span,
- * and the reader engine locates it to resolve "go to chapter" against whatever
- * page geometry the device ends up with.
- *
- * Keeping the marker inline — rather than a block — matters: a chapter may
- * start mid-paragraph, and a block embed would split the paragraph in two.
- */
+import type QuillType from 'quill';
 
-/** Delta shape of a chapter marker, for code that inspects document contents. */
 export interface ChapterEmbed {
   chapter: string;
 }
 
 let registered = false;
 
-/**
- * Registers the `chapter` inline embed. Safe to call repeatedly — Quill is
- * imported dynamically per editor mount, and re-registering a blot on an
- * already-patched Quill build throws.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function registerChapterBlot(Quill: any): void {
+export function registerChapterBlot(Quill: typeof QuillType): void {
   if (registered) return;
 
   const Embed = Quill.import('blots/embed');
@@ -42,8 +19,6 @@ export function registerChapterBlot(Quill: any): void {
     static create(anchor: string) {
       const node = super.create(anchor) as HTMLElement;
       node.setAttribute('data-chapter', anchor);
-      // Editor-only affordance: the marker is invisible in the reader, but the
-      // admin has to be able to see and delete it.
       node.setAttribute('contenteditable', 'false');
       node.setAttribute('title', 'Начало главы');
       return node;
@@ -58,7 +33,6 @@ export function registerChapterBlot(Quill: any): void {
   registered = true;
 }
 
-/** Styles that make the otherwise-invisible marker visible while editing. */
 export const CHAPTER_MARKER_STYLES = `
   .ql-editor .ql-chapter-marker {
     display: inline-block;
@@ -81,11 +55,6 @@ export const CHAPTER_MARKER_STYLES = `
   }
 `;
 
-/**
- * Scans a Quill delta for chapter markers, in document order. Used to reconcile
- * the document against the chapter list — a chapter whose anchor is missing
- * from the document is unreachable and must be flagged to the admin.
- */
 export function anchorsInDelta(delta: unknown): string[] {
   const ops = (delta as { ops?: { insert?: unknown }[] })?.ops;
   if (!Array.isArray(ops)) return [];

@@ -1,4 +1,3 @@
-// src/components/AudioTimecodeManager.tsx
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -18,10 +17,9 @@ import {
 interface AudioTimecodeManagerProps {
   materialId: number;
   langCode: string;
-  audioPath: string; // full or relative path
+  audioPath: string;
 }
 
-/** Ensure the audio URL is absolute for the <audio> element. */
 function toAudioUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
   const base = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL;
@@ -41,13 +39,11 @@ export default function AudioTimecodeManager({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Add form
   const [timeInput, setTimeInput] = useState('');
   const [labelInput, setLabelInput] = useState('');
   const [commentInput, setCommentInput] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Inline edit
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTime, setEditTime] = useState('');
   const [editLabel, setEditLabel] = useState('');
@@ -175,7 +171,6 @@ export default function AudioTimecodeManager({
         </span>
       </div>
 
-      {/* Плеер: смотрим/слушаем и ловим текущее время */}
       {isVideo ? (
         <video
           ref={mediaRef as React.RefObject<HTMLVideoElement>}
@@ -200,7 +195,6 @@ export default function AudioTimecodeManager({
         </div>
       )}
 
-      {/* Список таймкодов */}
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" /> Загрузка...
@@ -302,7 +296,6 @@ export default function AudioTimecodeManager({
         </div>
       )}
 
-      {/* Форма добавления */}
       <div className="pt-3 border-t space-y-2">
         <div className="flex flex-wrap gap-2">
           <input

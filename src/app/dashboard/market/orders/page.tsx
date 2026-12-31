@@ -40,7 +40,6 @@ export default function OrdersPage() {
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [statusDropdown, setStatusDropdown] = useState<number | null>(null);
 
-  // Delivery cost (global setting)
   const [deliveryCost, setDeliveryCost] = useState<string>('');
   const [savingDelivery, setSavingDelivery] = useState(false);
   const [deliverySaved, setDeliverySaved] = useState(false);
@@ -156,7 +155,6 @@ export default function OrdersPage() {
         )}
       </div>
 
-      {/* Filter Tabs */}
       <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg overflow-x-auto">
         {(['all', ...STATUS_FLOW] as FilterTab[]).map(tab => {
           const cfg = tab === 'all' ? null : STATUS_CONFIG[tab];
@@ -178,7 +176,6 @@ export default function OrdersPage() {
         })}
       </div>
 
-      {/* Orders List */}
       {loading && (
         <div className="text-center py-16 text-muted-foreground">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-3" />Загрузка...
@@ -201,7 +198,6 @@ export default function OrdersPage() {
           return (
             <Card key={order.id} className={`border transition-all ${cfg.bg}`}>
               <CardContent className="p-0">
-                {/* Order Header */}
                 <div
                   className="p-3 sm:p-4 md:flex md:items-center md:gap-4 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                   onClick={() => setExpandedOrder(isExpanded ? null : order.id)}
@@ -245,7 +241,6 @@ export default function OrdersPage() {
                     )}
                   </div>
 
-                  {/* Status Changer */}
                   <div className="relative shrink-0" onClick={e => e.stopPropagation()}>
                     <Button
                       variant="outline"
@@ -291,10 +286,8 @@ export default function OrdersPage() {
                   <ChevronDown className={`hidden h-5 w-5 shrink-0 text-muted-foreground transition-transform md:block ${isExpanded ? 'rotate-180' : ''}`} />
                 </div>
 
-                {/* Expanded Details */}
                 {isExpanded && (
                   <div className="border-t px-3 sm:px-4 pb-4 pt-3 space-y-3">
-                    {/* Delivery / contact info */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm bg-muted/50 rounded-lg p-3">
                       {order.phone && (
                         <div className="flex items-center gap-2">
@@ -364,7 +357,6 @@ export default function OrdersPage() {
                       ))}
                     </div>
 
-                    {/* Totals breakdown */}
                     <div className="bg-muted/50 rounded-lg p-3 text-sm space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">Сумма товаров</span>
@@ -400,7 +392,6 @@ export default function OrdersPage() {
         })}
       </div>
 
-      {/* Pagination */}
       {total > LIMIT && (
         <div className="flex items-center justify-center gap-2 pt-4">
           <button

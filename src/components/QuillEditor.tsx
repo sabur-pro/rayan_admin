@@ -1,4 +1,3 @@
-// src/components/QuillEditor.tsx
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -26,16 +25,9 @@ import {
   anchorsInDelta,
 } from '@/lib/quillChapter';
 
-/**
- * Material context. When all three are supplied the editor works *on* a book
- * that already exists: it loads that document, manages its chapters and saves
- * back to the material. Without them it stays the standalone
- * download-a-file editor it has always been.
- */
 export interface QuillEditorMaterial {
   materialId: number;
   langCode: string;
-  /** URL of the book document being edited. */
   docPath: string;
 }
 
@@ -59,8 +51,6 @@ interface QuillInstance {
   setSelection?: (index: number, length: number) => void;
   focus?: () => void;
   root?: HTMLElement;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  on?: (event: string, handler: (...args: any[]) => void) => void;
 }
 
 export default function QuillEditor({ isOpen, onClose, material }: QuillEditorProps) {
@@ -74,20 +64,13 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
   const lastRangeRef = useRef<QuillRange | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Book mode: chapter panel, load-from-material, save-to-material.
   const [showChapters, setShowChapters] = useState(Boolean(material));
   const [documentAnchors, setDocumentAnchors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  /**
-   * Path the chapters are currently filed under. Saving replaces the file and
-   * yields a new path, so this advances after each successful save and is what
-   * subsequent saves rebind *from*.
-   */
   const [docPath, setDocPath] = useState(material?.docPath ?? '');
 
-  // Lock body scroll when editor is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -99,13 +82,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     };
   }, [isOpen]);
 
-  // Quill editor initialization.
-  //
-  // Depends on the material's *fields*, not the object: callers build the
-  // material inline from query params, so a new object identity arrives on
-  // every render. Depending on the object tore the editor down and rebuilt it
-  // after each setState — including the ones this effect itself triggers on
-  // load — so the document never survived long enough to appear.
   const materialId = material?.materialId;
   const materialLangCode = material?.langCode;
   const materialDocPath = material?.docPath;
@@ -116,21 +92,15 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     (async () => {
       const Quill = (await import('quill')).default;
 
-      // Регистрируем размеры шрифта (px + произвольные значения)
       registerQuillSizes(Quill);
 
-      // Инлайновый маркер начала главы (см. src/lib/quillChapter.ts)
       registerChapterBlot(Quill);
 
-      // Импортируем KaTeX для формул
       const katex = (await import('katex')).default;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (window as any).katex = katex;
+      Object.assign(window, { katex });
 
-      // Build toolbar container if not present
       const toolbarContainer = toolbarRef.current!;
       if (toolbarContainer && toolbarContainer.childElementCount === 0) {
-        // Quill toolbar expects specific button/select markup
         toolbarContainer.innerHTML = `
           <span class="ql-formats">
             <select class="ql-header">
@@ -176,26 +146,19 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
       }
 
       if (editorHostRef.current && isMounted) {
-        // Функция очистки текста от лишних пустых строк и фиксированной ширины
         const cleanPastedText = (node: Node, delta: { ops: Array<{ insert?: string; attributes?: Record<string, unknown> }> }) => {
           if (node instanceof HTMLElement) {
-            // Убираем inline стили, которые могут влиять на ширину
             node.style.removeProperty('width');
             node.style.removeProperty('max-width');
             node.style.removeProperty('min-width');
           }
 
-          // Обрабатываем текст: убираем множественные переносы строк
           if (delta.ops) {
             delta.ops = delta.ops.map((op) => {
               if (typeof op.insert === 'string') {
-                // Заменяем множественные пустые строки на одну
                 let text = op.insert;
-                // Убираем множественные переносы строк (более 2 подряд)
                 text = text.replace(/\n{3,}/g, '\n\n');
-                // Убираем пробелы в конце строк
                 text = text.replace(/[ \t]+\n/g, '\n');
-                // Убираем пробелы в начале строк (кроме первой)
                 text = text.replace(/\n[ \t]+/g, '\n');
                 return { ...op, insert: text };
               }
@@ -205,16 +168,13 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
           return delta;
         };
 
-        // Quill mounts its editor *inside* the host. If this effect re-runs for
-        // a real reason (a different document), the previous editor is still in
-        // the DOM and a second instance would nest inside it — so start clean.
         editorHostRef.current.innerHTML = '';
 
         const q = new Quill(editorHostRef.current, {
           theme: 'snow',
           placeholder: 'Начните печатать...',
           modules: {
-            formula: true, // Включаем модуль формул
+            formula: true,
             toolbar: {
               container: toolbarContainer,
               handlers: {
@@ -223,10 +183,8 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
                   if (url) {
                     const range = this.quill.getSelection(true);
                     this.quill.insertEmbed(range.index, 'image', url, 'user');
-                    // Optional: prompt for width (%) to control size
                     const width = window.prompt('Ширина изображения (например, 50% или 300px):');
                     if (width) {
-                      // Quill renders <img>, set style on the inserted image
                       setTimeout(() => {
                         const imgs = editorHostRef.current!.getElementsByTagName('img');
                         const lastImg = imgs[imgs.length - 1];
@@ -245,25 +203,21 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
               },
             },
             clipboard: {
-              matchVisual: false, // Отключаем визуальное соответствие
+              matchVisual: false,
               matchers: [
-                // Очистка текста при вставке
                 [Node.ELEMENT_NODE, cleanPastedText],
               ],
             },
           },
         });
 
-        // Добавляем обработчик paste для корректной вставки текста
         q.root.addEventListener('paste', (e: ClipboardEvent) => {
           const clipboardData = e.clipboardData;
           if (!clipboardData) return;
 
-          // Получаем HTML и plain text из буфера обмена
           const html = clipboardData.getData('text/html');
           const text = clipboardData.getData('text/plain');
 
-          // Если есть контент, обрабатываем вставку
           if (html || text) {
             e.preventDefault();
 
@@ -271,11 +225,8 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
             const index = selection ? selection.index : 0;
 
             if (html) {
-              // Вставляем HTML-контент через clipboard API Quill
-              // Создаем временный элемент для очистки HTML
               const tempDiv = document.createElement('div');
               tempDiv.innerHTML = html;
-              // Убираем нежелательные стили
               const elements = tempDiv.querySelectorAll('*');
               elements.forEach((el) => {
                 if (el instanceof HTMLElement) {
@@ -286,7 +237,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
               });
               q.clipboard.dangerouslyPasteHTML(index, tempDiv.innerHTML);
             } else if (text) {
-              // Очищаем текст от лишних переносов и вставляем
               const cleanedText = text
                 .replace(/\r\n/g, '\n')
                 .replace(/\r/g, '\n')
@@ -300,11 +250,7 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
         quillRef.current = q as QuillInstance;
 
         if (materialDocPath) {
-          // Editing an existing book: pull the stored document in rather than
-          // starting from the "new document" placeholder.
           try {
-            // Uploaded files are served behind auth, so the document has to be
-            // requested with the admin's token like every other API call.
             const response = await fetchWithAuth(materialDocPath, { method: 'GET' });
             if (!response.ok) {
               throw new Error(`${response.status} ${await response.text().catch(() => '')}`);
@@ -313,8 +259,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
             if (!isMounted) return;
 
             if (/\.md(\?|$)/i.test(materialDocPath)) {
-              // Markdown is rendered into the editor; it round-trips back out
-              // through the existing turndown export.
               q.clipboard.dangerouslyPasteHTML(raw);
             } else {
               const delta = JSON.parse(raw);
@@ -333,18 +277,14 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
             }
           }
         } else {
-          // Set initial content
           q.clipboard.dangerouslyPasteHTML('<h1>Новый документ</h1><p>Начните создание вашего документа здесь...</p>');
         }
 
-        // Keep the chapter panel's "marker present?" checks in step with edits.
-        (q as QuillInstance).on?.('text-change', () => {
+        q.on('text-change', () => {
           setDocumentAnchors(anchorsInDelta(q.getContents()));
         });
 
-        // Remember the last editor selection so the custom size input (which steals focus)
-        // can restore it before applying a size.
-        (q as QuillInstance).on?.('selection-change', (range: QuillRange | null) => {
+        q.on('selection-change', (range: QuillRange | null) => {
           if (range) lastRangeRef.current = range;
         });
       }
@@ -355,7 +295,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     };
   }, [isOpen, materialId, materialLangCode, materialDocPath]);
 
-  /** Drops a chapter marker at the cursor and leaves the caret after it. */
   const insertChapterMarker = useCallback((anchor: string) => {
     const quill = quillRef.current;
     if (!quill) return;
@@ -365,22 +304,11 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     setDocumentAnchors(anchorsInDelta(quill.getContents()));
   }, []);
 
-  /** Scrolls the editor to an existing marker so the admin can see where it sits. */
   const focusChapterMarker = useCallback((anchor: string) => {
     const node = editorHostRef.current?.querySelector(`[data-chapter="${anchor}"]`);
     node?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, []);
 
-  /**
-   * Writes the document back to the material.
-   *
-   * The API replaces a file by storing new content under a fresh name, so the
-   * document's path changes on every save. The reader's chapters, bookmarks,
-   * quotes and progress are all keyed by that path — hence the rebind call
-   * immediately after, which moves them onto the new path. If the rebind fails
-   * the admin is told loudly: the file saved, but the book just lost its
-   * table of contents.
-   */
   const handleSaveToMaterial = async () => {
     const quill = quillRef.current;
     if (!quill || !material) return;
@@ -401,8 +329,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
           filter: ['del', 's'],
           replacement: (content: string) => `~~${content}~~`,
         });
-        // Chapter markers must survive the HTML → Markdown trip, otherwise the
-        // table of contents loses every position on save.
         turndownService.addRule('chapterMarker', {
           filter: (node: HTMLElement) => node.hasAttribute?.('data-chapter'),
           replacement: (_content: string, node: Node) =>
@@ -457,7 +383,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
       codeBlockStyle: 'fenced',
     });
 
-    // Улучшенная конвертация зачеркнутого текста
     turndownService.addRule('strikethrough', {
       filter: ['del', 's'],
       replacement: (content: string) => `~~${content}~~`,
@@ -476,7 +401,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     URL.revokeObjectURL(url);
   };
 
-  // Скачать как Quill Delta (рекомендуемый формат Quill для сохранения со всем форматированием)
   const handleDownloadDelta = () => {
     const delta = quillRef.current?.getContents() || {};
     const blob = new Blob([JSON.stringify(delta, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -491,7 +415,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     URL.revokeObjectURL(url);
   };
 
-  // Скачать как HTML
   const handleDownloadHTML = () => {
     const html = editorHostRef.current?.querySelector('.ql-editor')?.innerHTML || '';
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -506,7 +429,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     URL.revokeObjectURL(url);
   };
 
-  // Загрузить Quill Delta из JSON файла
   const handleUploadDelta = () => {
     fileInputRef.current?.click();
   };
@@ -522,10 +444,8 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
         const delta = JSON.parse(content);
 
         if (quillRef.current && delta.ops) {
-          // Загружаем Delta в Quill
           quillRef.current.setContents(delta);
 
-          // Обновляем имя файла
           const baseName = file.name.replace('.quill.json', '').replace('.json', '');
           setFileName(baseName);
         } else {
@@ -538,7 +458,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     };
     reader.readAsText(file);
 
-    // Сбросить input для возможности повторной загрузки того же файла
     event.target.value = '';
   };
 
@@ -550,7 +469,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
     }
   };
 
-  // Apply an arbitrary font size (in px) to the current selection / cursor
   const applyCustomSize = () => {
     const q = quillRef.current;
     const n = parseInt(customSize.trim(), 10);
@@ -580,7 +498,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex flex-col" style={{ zIndex: 99999 }}>
       <div className="w-full h-full bg-background flex flex-col">
-        {/* Верхняя панель */}
         <div className="border-b bg-background px-3 md:px-6 py-3 md:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2 md:gap-4 min-w-0">
             <h2 className="text-lg md:text-2xl font-bold">
@@ -593,7 +510,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
               className="px-3 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary w-36 md:max-w-xs"
               placeholder="Имя файла"
             />
-            {/* Custom font-size: type any px value and apply to the selection */}
             <div className="flex items-center gap-1" title="Свой размер шрифта (px)">
               <span className="text-xs text-muted-foreground">Размер</span>
               <input
@@ -715,15 +631,12 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
           </div>
         )}
 
-        {/* Main content area with editor and gallery */}
         <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
-          {/* Редактор Quill */}
           <div className="flex-1 overflow-hidden flex flex-col quill-fullscreen" style={docStyle}>
             <div ref={toolbarRef} className="ql-toolbar ql-snow"></div>
             <div ref={editorHostRef} className="ql-container ql-snow" style={{ flex: 1 }}></div>
           </div>
 
-          {/* Chapter sidebar — only meaningful when editing an actual book. */}
           {material && showChapters && (
             <div className="w-full md:w-96 h-1/2 md:h-auto border-t md:border-t-0 md:border-l bg-background flex flex-col shrink-0">
               <ChapterManager
@@ -739,7 +652,6 @@ export default function QuillEditor({ isOpen, onClose, material }: QuillEditorPr
             </div>
           )}
 
-          {/* File Gallery Sidebar — full width on mobile, fixed sidebar on desktop */}
           {showGallery && (
             <div className="w-full md:w-96 h-1/2 md:h-auto border-t md:border-t-0 md:border-l bg-background flex flex-col shrink-0">
               <FileGallery lang="ru" onSelectFile={handleSelectFile} />

@@ -11,17 +11,14 @@ export function middleware(request: NextRequest) {
   const isPublicRoute = publicRoutes.includes(request.nextUrl.pathname);
   const isAuthRoute = authRoutes.includes(request.nextUrl.pathname);
 
-  // Разрешаем доступ к публичным маршрутам
   if (isPublicRoute) {
     return NextResponse.next();
   }
 
-  // Если нет токенов и маршрут не публичный - перенаправляем на логин
   if (!accessToken?.value && !refreshToken?.value && !isPublicRoute) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  // Если есть токены и пользователь на auth-маршруте - перенаправляем на dashboard
   if (accessToken?.value && refreshToken?.value && isAuthRoute) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }

@@ -1,5 +1,3 @@
-// src/lib/notifications.ts
-// API-клиент раздела «Уведомления» (push-рассылки).
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 
 export type AudienceType = 'all' | 'users' | 'specific';
@@ -17,7 +15,7 @@ export interface PushTranslation {
   lang_code: string;
   title: string;
   body: string;
-  content?: string; // rich HTML (links, images) для ленты в приложении
+  content?: string;
 }
 
 export interface CampaignAudience {
@@ -26,13 +24,13 @@ export interface CampaignAudience {
   faculty_id?: number | null;
   course_id?: number | null;
   semester_id?: number | null;
-  user_ids?: number[]; // для audience_type = specific
+  user_ids?: number[];
   subscription_seg?: SubscriptionSeg;
 }
 
 export interface CampaignSchedule {
   schedule_type: ScheduleType;
-  scheduled_at?: string | null; // ISO 8601
+  scheduled_at?: string | null;
   cron_expr?: string;
   timezone?: string;
 }
@@ -202,7 +200,6 @@ export async function previewAudience(audience: CampaignAudience): Promise<Audie
   return handle(resp, 'Не удалось оценить охват');
 }
 
-// Языки push-рассылок должны совпадать с LangCode приложения.
 export const PUSH_LANGS: { code: string; label: string }[] = [
   { code: 'ru', label: 'Русский' },
   { code: 'tj', label: 'Тоҷикӣ' },

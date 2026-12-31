@@ -1,4 +1,3 @@
-// src/components/ChapterManager.tsx
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -28,35 +27,13 @@ import {
 export interface ChapterManagerProps {
   materialId: number;
   langCode: string;
-  /** Path of the book document these chapters belong to. */
   docPath: string;
-  /**
-   * Anchors actually present in the open document. When provided, chapters
-   * whose marker is missing are flagged — they would be unreachable in the app.
-   * Omitted when the manager runs outside the editor (e.g. in the material
-   * modal), where the document contents are not loaded.
-   */
   anchorsInDocument?: string[];
-  /**
-   * Inserts a marker at the editor's cursor. When absent, the manager can still
-   * rename and reorder chapters but cannot create new ones, since a chapter
-   * without a marker in the document could never be opened.
-   */
   onInsertMarker?: (anchor: string) => void;
-  /** Moves the editor's cursor to an existing marker. */
   onFocusMarker?: (anchor: string) => void;
   className?: string;
 }
 
-/**
- * Editor for a book's table of contents.
- *
- * Creating a chapter does two things at once: it stores the chapter and drops
- * an invisible marker at the cursor. Those halves must stay together — a
- * chapter with no marker is invisible to readers, and a marker with no chapter
- * is dead weight in the document — so the panel reports any mismatch instead of
- * letting it pass silently.
- */
 export default function ChapterManager({
   materialId,
   langCode,
@@ -71,13 +48,11 @@ export default function ChapterManager({
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
-  // Create form. parentId targets a subchapter at the chosen parent.
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newParentId, setNewParentId] = useState<number | ''>('');
 
-  // Inline edit.
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
   const [editDescription, setEditDescription] = useState('');
@@ -110,8 +85,6 @@ export default function ChapterManager({
     setCreating(true);
     setError(null);
     try {
-      // Position after the last sibling, so a new chapter lands at the end of
-      // its level rather than jumping to the top of the list.
       const siblings = newParentId
         ? flat.filter((item) => item.chapter.parent_id === newParentId)
         : chapters;
@@ -127,7 +100,6 @@ export default function ChapterManager({
         position,
       });
 
-      // The server minted the anchor; put its marker where the cursor is.
       onInsertMarker(chapter.anchor);
 
       setNewName('');
@@ -184,7 +156,6 @@ export default function ChapterManager({
     }
   };
 
-  /** Swaps a chapter with its neighbouring sibling. */
   const handleMove = async (chapter: Chapter, direction: -1 | 1) => {
     const siblings = chapter.parent_id
       ? flat.filter((item) => item.chapter.parent_id === chapter.parent_id).map((item) => item.chapter)
@@ -242,7 +213,6 @@ export default function ChapterManager({
         </div>
       )}
 
-      {/* Chapter list */}
       <div className="flex-1 overflow-auto px-4 py-3 space-y-2 min-h-0">
         {flat.length === 0 && !loading && (
           <p className="text-sm text-muted-foreground py-6 text-center">
@@ -377,7 +347,6 @@ export default function ChapterManager({
         })}
       </div>
 
-      {/* Create form */}
       {onInsertMarker ? (
         <div className="border-t p-4 space-y-2 shrink-0">
           <p className="text-xs text-muted-foreground">

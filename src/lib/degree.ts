@@ -1,4 +1,3 @@
-// src/lib/degree.ts
 import { fetchWithAuth, API_BASE_URL } from '@/lib/http';
 import type {
   DegreeTranslationsResponse,
@@ -38,7 +37,7 @@ export async function getAllDegreeTranslations(initialLimit = 50): Promise<Degre
     if (res.data.length === 0) break;
 
     page += 1;
-    if (page > 1000) break; // safety
+    if (page > 1000) break;
   }
 
   return collected;

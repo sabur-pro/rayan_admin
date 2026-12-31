@@ -1,4 +1,3 @@
-// src/components/CreateMaterialModal.tsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -11,7 +10,7 @@ import type { MaterialType } from '../../types/material';
 interface CreateMaterialModalProps {
   isOpen: boolean;
   onClose: () => void;
-  materialTypeId?: number; // Теперь опциональный
+  materialTypeId?: number;
   subjectId: number;
   langCode: string;
   onMaterialCreated: () => void;
@@ -34,7 +33,6 @@ export default function CreateMaterialModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Загружаем типы материалов если materialTypeId не передан
   useEffect(() => {
     if (isOpen && !materialTypeId) {
       setLoadingTypes(true);
@@ -97,7 +95,6 @@ export default function CreateMaterialModal({
         throw new Error(`Ошибка при создании материала: ${response.status} ${errorText}`);
       }
 
-      // Материал создан успешно
       onMaterialCreated();
       handleClose();
     } catch (err) {
@@ -149,7 +146,6 @@ export default function CreateMaterialModal({
           )}
 
           <form onSubmit={handleCreateMaterial} className="space-y-4">
-            {/* Селектор типа материала (если не передан явно) */}
             {!materialTypeId && (
               <div>
                 <label htmlFor="materialType" className="block text-sm font-medium mb-2">

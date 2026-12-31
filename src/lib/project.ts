@@ -50,7 +50,6 @@ export async function deleteProject(id: number): Promise<void> {
   if (!res.ok) return failure(res, 'Не удалось удалить проект');
 }
 
-/** Uploads one picture and returns its public URL, ready to go into `images`. */
 export async function uploadProjectImage(file: File): Promise<string> {
   const form = new FormData();
   form.append('image', file);

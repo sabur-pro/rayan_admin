@@ -1,4 +1,3 @@
-// src/app/dashboard/universities/page.tsx
 'use client';
 
 import React, { JSX, useEffect, useMemo, useState } from 'react';
@@ -33,7 +32,6 @@ export default function UniversitiesPage(): JSX.Element {
       const stored = typeof window !== 'undefined' ? localStorage.getItem(LS_LANG_KEY) : null;
       if (stored && isLangCode(stored)) return stored as LangCode;
     } catch {
-      // ignore
     }
     return 'tj';
   });
@@ -51,7 +49,6 @@ export default function UniversitiesPage(): JSX.Element {
     try {
       localStorage.setItem(LS_LANG_KEY, lang);
     } catch {
-      // ignore
     }
   }, [lang]);
 
@@ -96,7 +93,7 @@ export default function UniversitiesPage(): JSX.Element {
     const val = e.target.value;
     if (isLangCode(val)) {
       setLang(val);
-      setPage(1); // сброс страницы при смене языка
+      setPage(1);
     }
   }
   function handleLimitChange(e: React.ChangeEvent<HTMLSelectElement>) {
@@ -106,13 +103,8 @@ export default function UniversitiesPage(): JSX.Element {
   }
 
   function handleCreated() {
-    // После успешного создания — перезагрузим текущую страницу данных.
-    // Можно оптимистично добавить в список, но лучше перезагрузить данные с сервера.
     setShowAddForm(false);
-    // Если API возвращает новый объект с translations — попытаемся вставить локально
-    // В простом варианте — просто перезагрузим список
     setPage(1);
-    // Перезапрос данных
     (async () => {
       try {
         setLoading(true);
@@ -176,11 +168,9 @@ export default function UniversitiesPage(): JSX.Element {
             </select>
           </div>
 
-{/* Кнопка добавления университета скрыта */}
         </div>
       </div>
 
-      {/* Панель состояния */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
           Тема: <span className="font-medium">{theme === 'dark' ? 'Тёмная' : 'Светлая'}</span>
@@ -190,7 +180,6 @@ export default function UniversitiesPage(): JSX.Element {
         </div>
       </div>
 
-      {/* Карточки */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
         {items.length === 0 && !loading && !error && (
           <div className="col-span-full text-center text-muted-foreground">Нет данных для выбранного языка.</div>
@@ -206,7 +195,6 @@ export default function UniversitiesPage(): JSX.Element {
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <CardTitle className="text-lg">{u.name}</CardTitle>
-                  {/* <div className="text-sm text-muted-foreground mt-1">{u.lang_code.toUpperCase()}</div> */}
                 </div>
                 <Building2 className="h-6 w-6 text-primary" />
               </div>
@@ -219,7 +207,6 @@ export default function UniversitiesPage(): JSX.Element {
                 <div className="text-xs text-muted-foreground">
                   Статус: <span className="font-medium">{u.status}</span>
                 </div>
-                {/* <div className="text-xs text-muted-foreground">ID: {idx + 1}</div> */}
               </div>
             </CardContent>
           </Card>
@@ -246,7 +233,6 @@ export default function UniversitiesPage(): JSX.Element {
           ))}
       </div>
 
-      {/* Пагинация */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
         <div className="text-sm text-muted-foreground">
           Страница {page} из {totalPages}
@@ -305,8 +291,6 @@ export default function UniversitiesPage(): JSX.Element {
     </div>
   );
 }
-
-/* --- helpers --- */
 
 function isLangCode(v: unknown): v is LangCode {
   return typeof v === 'string' && ['tj', 'ru', 'en', 'uz', 'kg', 'kz'].includes(v);

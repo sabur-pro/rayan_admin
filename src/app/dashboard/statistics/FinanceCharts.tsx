@@ -24,7 +24,6 @@ const fmt = (v: number) => `${Number(v).toLocaleString('ru-RU')} c`;
 const compactNumber = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 });
 
 function monthLabel(month: string): string {
-  // "2026-05" -> "05.2026"
   const [y, m] = month.split('-');
   return `${m}.${y}`;
 }

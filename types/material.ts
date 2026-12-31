@@ -1,5 +1,3 @@
-// types/material.ts
-
 export interface MaterialType {
   material_type_id: number;
   lang_code: string;

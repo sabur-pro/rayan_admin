@@ -1,4 +1,3 @@
-// src/components/FileGallery.tsx
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -154,7 +153,6 @@ export default function FileGallery({ lang: initialLang, onSelectFile }: FileGal
 
   return (
     <div className="flex flex-col h-full bg-gradient-to-b from-background to-muted/20">
-      {/* Header with language selector and upload button */}
       <div className="flex items-center justify-between gap-4 p-4 border-b bg-background/95 backdrop-blur-sm shadow-sm">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
@@ -204,7 +202,6 @@ export default function FileGallery({ lang: initialLang, onSelectFile }: FileGal
         </div>
       )}
 
-      {/* Files grid */}
       <div className="flex-1 overflow-y-auto p-4">
         {loading && files.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -231,7 +228,6 @@ export default function FileGallery({ lang: initialLang, onSelectFile }: FileGal
                   className="aspect-square relative cursor-pointer overflow-hidden bg-muted"
                   onClick={() => handleImageClick(file.path)}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={file.path}
                     alt={file.name}
@@ -248,9 +244,6 @@ export default function FileGallery({ lang: initialLang, onSelectFile }: FileGal
                       </div>
                     </div>
                   )}
-                  {/* Delete button — absolutely positioned in the image corner so it never
-                      competes for row width with the copy button (which, in the narrow 3-col
-                      gallery, would push it past the tile's overflow-hidden edge and hide it). */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

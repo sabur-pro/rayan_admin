@@ -1,4 +1,3 @@
-// src/lib/review.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { ReviewsResponse, ReviewsQueryParams, ReviewStatus } from '../../types/review';
 

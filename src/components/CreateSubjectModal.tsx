@@ -1,4 +1,3 @@
-// components/CreateSubjectModal.tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -75,7 +74,6 @@ export default function CreateSubjectModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate
     const hasEmptyFields = translations.some(
       (t) => !t.name.trim() || !t.description.trim()
     );
@@ -103,7 +101,6 @@ export default function CreateSubjectModal({
       await createSubject(payload);
       onCreated();
       onClose();
-      // Reset form
       setTranslations([{ lang_code: 'ru', name: '', description: '', status: 'active' }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка при создании предмета');

@@ -1,4 +1,3 @@
-// src/lib/api-client.ts
 import { LoginRequest, AuthResponse } from '../../types/auth';
 import { setAuthCookie, removeAuthCookies } from '@/lib/cookies';
 import { fetchWithAuth, API_BASE_URL } from '@/lib/http';
@@ -6,7 +5,6 @@ import type { UniversityTranslationsResponse } from '../../types/university';
 import { createUniversity } from '@/lib/university';
 import type { FacultyResponse } from '../../types/faculty';
 
-// degree exports
 import { getDegreeTranslationsPage, getAllDegreeTranslations } from '@/lib/degree';
 
 export const authApi = {
@@ -33,7 +31,6 @@ export const authApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     }).catch(() => {
-      /* ignore */
     });
 
     removeAuthCookies();
@@ -84,16 +81,13 @@ export const authApi = {
     return response.json();
   },
 
-  // Переэкспортируем createUniversity — реализация находится в src/lib/university.ts
   createUniversity,
 };
 
 
-// Переэкспорт degree-интерфейсов/функций
 export const degreeApi = {
   getDegreeTranslationsPage,
   getAllDegreeTranslations,
 };
 
-// Алиасы
 export const api = authApi;

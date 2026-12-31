@@ -1,4 +1,3 @@
-// src/app/dashboard/faculties/page.tsx
 'use client';
 
 import React, { JSX, useEffect, useMemo, useState } from 'react';
@@ -38,7 +37,6 @@ export default function FacultiesPage(): JSX.Element {
   const [lang, setLang] = useState<LangCode>(initialLang);
 
   const [items, setItems] = useState<Faculty[]>([]);
-  // --- new states for selection and data ---
   const [selectedFaculty, setSelectedFaculty] = useState<Faculty | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [coursesLoading, setCoursesLoading] = useState(false);
@@ -57,7 +55,6 @@ export default function FacultiesPage(): JSX.Element {
     try {
       localStorage.setItem(LS_LANG_KEY, lang);
     } catch {
-      // ignore
     }
   }, [lang]);
 
@@ -92,7 +89,6 @@ export default function FacultiesPage(): JSX.Element {
     };
   }, [university_id, lang, limit]);
 
-  // Reset selections on faculty list change
   useEffect(() => {
     setSelectedFaculty(null);
     setCourses([]);
@@ -101,7 +97,6 @@ export default function FacultiesPage(): JSX.Element {
     setSelectedSemester(null);
   }, [items, lang]);
 
-  // --- API functions ---
   async function fetchCourses(lang: string, page = 1, limit = 50) {
     setCoursesLoading(true);
     setCoursesError(null);
@@ -135,22 +130,18 @@ export default function FacultiesPage(): JSX.Element {
   }, [totalCount, limit]);
 
   function handlePrev() {
-    // setPage((p) => Math.max(1, p - 1));
   }
   function handleNext() {
-    // setPage((p) => Math.min(totalPages, p + 1));
   }
   function handleSelectLang(e: React.ChangeEvent<HTMLSelectElement>) {
     const val = e.target.value;
     if (isLangCode(val)) {
       setLang(val);
-      // setPage(1); // сброс страницы при смене языка
     }
   }
   function handleLimitChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const newLimit = parseInt(e.target.value, 10) || 50;
     setLimit(newLimit);
-    // setPage(1);
   }
 
   return (
@@ -200,7 +191,6 @@ export default function FacultiesPage(): JSX.Element {
         </div>
       </div>
 
-      {/* Панель состояния */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
           Тема: <span className="font-medium">{theme === 'dark' ? 'Тёмная' : 'Светлая'}</span>
@@ -211,7 +201,6 @@ export default function FacultiesPage(): JSX.Element {
       </div>
 
 
-      {/* --- Факультеты --- */}
       {!selectedFaculty && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
           {items.length === 0 && !loading && !error && (
@@ -269,7 +258,6 @@ export default function FacultiesPage(): JSX.Element {
         </div>
       )}
 
-      {/* --- Курсы --- */}
       {selectedFaculty && !selectedCourse && (
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
@@ -314,7 +302,6 @@ export default function FacultiesPage(): JSX.Element {
         </div>
       )}
 
-      {/* --- Семестры --- */}
       {selectedFaculty && selectedCourse && !selectedSemester && (
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
@@ -352,7 +339,6 @@ export default function FacultiesPage(): JSX.Element {
         </div>
       )}
 
-      {/* --- Список предметов --- */}
       {selectedFaculty && selectedCourse && selectedSemester && (
         <SubjectsBlock
           facultyId={selectedFaculty.id}
@@ -365,7 +351,6 @@ export default function FacultiesPage(): JSX.Element {
 
 
 
-      {/* Пагинация факультетов только на первом экране */}
       {!selectedFaculty && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
           <div className="text-sm text-muted-foreground">
@@ -420,7 +405,6 @@ export default function FacultiesPage(): JSX.Element {
   );
 }
 
-/* --- helpers --- */
 
 function isLangCode(v: unknown): v is LangCode {
   return typeof v === 'string' && ['tj', 'ru', 'en', 'uz', 'kg', 'kz'].includes(v);
@@ -544,7 +528,6 @@ function SubjectsBlock({ facultyId, courseId, semesterId, langCode, onBack }: {
 
   const handleSubjectCreated = () => {
     setIsModalOpen(false);
-    // Перезагружаем список с сервера, чтобы получить полные данные с translations
     loadSubjects(1, false);
   };
 

@@ -1,4 +1,3 @@
-// src/app/dashboard/settings/page.tsx
 'use client';
 
 import React, { JSX, useEffect, useState } from 'react';
@@ -231,7 +230,6 @@ export default function Page(): JSX.Element {
   );
 }
 
-/* ==================== Helper components ==================== */
 
 function DegreeCard({ item, onEdit }: { 
   item: DegreeItem; 

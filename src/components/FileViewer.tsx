@@ -1,4 +1,3 @@
-// src/components/FileViewer.tsx
 'use client';
 
 import React from 'react';
@@ -18,9 +17,6 @@ interface FileViewerProps {
   className?: string;
 }
 
-/**
- * Универсальный компонент для просмотра файлов различных форматов
- */
 export default function FileViewer({ filePath, fileName, className = '' }: FileViewerProps) {
   const fileExtension = filePath.split('.').pop()?.toLowerCase() || '';
   const displayName = fileName || filePath.split('/').pop() || 'Файл';
@@ -42,10 +38,8 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
 
   return (
     <div className={`file-viewer ${className}`}>
-      {/* Изображения */}
       {isImage && (
         <div className="flex items-center justify-center min-h-[400px] bg-accent/5 rounded-lg p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src={filePath} 
             alt={displayName}
@@ -65,7 +59,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
       
-      {/* PDF документы */}
       {isPdf && (
         <div className="rounded-lg overflow-hidden border">
           <iframe
@@ -76,7 +69,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
 
-      {/* Видео */}
       {isVideo && (
         <div className="rounded-lg overflow-hidden border bg-black">
           <video
@@ -89,7 +81,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
 
-      {/* Аудио */}
       {isAudio && (
         <div className="p-8 bg-accent/5 rounded-lg text-center">
           <FileText className="w-16 h-16 mx-auto mb-4 opacity-50" />
@@ -104,7 +95,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
 
-      {/* Текстовые файлы и код */}
       {(isText || isCode) && (
         <div className="rounded-lg border bg-white dark:bg-gray-900">
           <iframe
@@ -115,7 +105,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
 
-      {/* Office документы */}
       {isOfficeDoc && (
         <div className="text-center py-12 bg-accent/5 rounded-lg">
           {getFileIcon()}
@@ -146,7 +135,6 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
         </div>
       )}
 
-      {/* Неизвестный формат */}
       {!isImage && !isPdf && !isVideo && !isAudio && !isText && !isCode && !isOfficeDoc && (
         <div className="text-center py-12 bg-accent/5 rounded-lg">
           {getFileIcon()}
@@ -183,30 +171,22 @@ export default function FileViewer({ filePath, fileName, className = '' }: FileV
   );
 }
 
-/**
- * Вспомогательная функция для получения типа файла
- */
 export function getFileType(filePath: string): string {
   const extension = filePath.split('.').pop()?.toLowerCase() || '';
   
   const types: Record<string, string> = {
-    // Изображения
     png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', 
     bmp: 'image', webp: 'image', svg: 'image', ico: 'image',
     
-    // Документы
     pdf: 'pdf',
     doc: 'document', docx: 'document',
     xls: 'spreadsheet', xlsx: 'spreadsheet',
     ppt: 'presentation', pptx: 'presentation',
     
-    // Видео
     mp4: 'video', webm: 'video', ogg: 'video', mov: 'video', avi: 'video',
     
-    // Аудио
     mp3: 'audio', wav: 'audio', aac: 'audio', m4a: 'audio',
     
-    // Текст и код
     txt: 'text', md: 'text', json: 'text', xml: 'text', csv: 'text',
     js: 'code', ts: 'code', tsx: 'code', jsx: 'code', py: 'code',
     java: 'code', cpp: 'code', c: 'code', cs: 'code', php: 'code',
@@ -216,9 +196,6 @@ export function getFileType(filePath: string): string {
   return types[extension] || 'unknown';
 }
 
-/**
- * Получить иконку для типа файла
- */
 export function getFileTypeIcon(filePath: string, className: string = 'w-5 h-5') {
   const type = getFileType(filePath);
   

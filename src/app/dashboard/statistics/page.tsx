@@ -127,7 +127,6 @@ export default function FinancesPage() {
   };
   const hasDateFilter = Boolean(dateFrom || dateTo);
 
-  // ---- handlers ----
   const handleAddIncome = async (data: { amount: number; description: string; date: string }) => {
     await createTransaction({
       type: 'income',
@@ -231,7 +230,6 @@ export default function FinancesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold mb-2">Финансы</h1>
@@ -261,7 +259,6 @@ export default function FinancesPage() {
         </div>
       )}
 
-      {/* Tabs */}
       <div className="flex items-center gap-1 sm:gap-2 bg-muted/50 p-1 rounded-lg w-full sm:w-fit overflow-x-auto">
         {([
           ['overview', 'Обзор'],
@@ -280,7 +277,6 @@ export default function FinancesPage() {
         ))}
       </div>
 
-      {/* Date Filter */}
       {activeTab !== 'founders' && (
         <Card className="glass">
           <CardContent className="p-4">
@@ -366,7 +362,6 @@ export default function FinancesPage() {
         </Card>
       )}
 
-      {/* ===================== OVERVIEW ===================== */}
       {activeTab === 'overview' && stats && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -400,7 +395,6 @@ export default function FinancesPage() {
             />
           </div>
 
-          {/* Charts */}
           <Card className="glass">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -438,7 +432,6 @@ export default function FinancesPage() {
             </Card>
           </div>
 
-          {/* Tax by month */}
           <Card className="glass border-2 border-primary/40">
             <CardHeader>
               <CardTitle className="flex items-start gap-2 leading-snug">
@@ -507,7 +500,6 @@ export default function FinancesPage() {
         </>
       )}
 
-      {/* ===================== TRANSACTIONS ===================== */}
       {activeTab === 'transactions' && (
         <Card className="glass">
           <CardHeader>
@@ -616,7 +608,6 @@ export default function FinancesPage() {
         </Card>
       )}
 
-      {/* ===================== FOUNDERS ===================== */}
       {activeTab === 'founders' && (
         <>
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -699,7 +690,6 @@ export default function FinancesPage() {
         </>
       )}
 
-      {/* Modals */}
       <AddIncomeModal isOpen={showIncomeModal} onClose={() => setShowIncomeModal(false)} onSubmit={handleAddIncome} />
       <AddExpenseModal isOpen={showExpenseModal} onClose={() => setShowExpenseModal(false)} onSubmit={handleAddExpense} />
       <FounderModal

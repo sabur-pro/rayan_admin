@@ -3,12 +3,6 @@
 import React from 'react';
 import { Sun, Moon, BookOpen } from 'lucide-react';
 
-/**
- * Documents created in the admin editors are later rendered inside the mobile app, which
- * supports three themes (light / dark / reading). These palettes mirror the app's
- * rayan/src/theme/colors.ts exactly, so authors preview a document precisely as students
- * will see it in each mode. Shared by both editor surfaces: QuillEditor and the /edit route.
- */
 export type PreviewTheme = 'light' | 'dark' | 'reading';
 
 export const APP_THEMES: Record<PreviewTheme, {
@@ -42,7 +36,6 @@ const THEME_OPTIONS: { key: PreviewTheme; Icon: typeof Sun; label: string }[] = 
   { key: 'reading', Icon: BookOpen, label: 'Чтение' },
 ];
 
-/** Builds the CSS custom properties consumed by the .quill-fullscreen styles below. */
 export function getDocThemeStyle(theme: PreviewTheme): React.CSSProperties {
   const tc = APP_THEMES[theme];
   return {
@@ -56,7 +49,6 @@ export function getDocThemeStyle(theme: PreviewTheme): React.CSSProperties {
   } as React.CSSProperties;
 }
 
-/** State + localStorage persistence for the chosen preview theme. */
 export function useDocThemePreference(): [PreviewTheme, (t: PreviewTheme) => void] {
   const [previewTheme, setPreviewTheme] = React.useState<PreviewTheme>('light');
 
@@ -75,7 +67,6 @@ export function useDocThemePreference(): [PreviewTheme, (t: PreviewTheme) => voi
   return [previewTheme, changeTheme];
 }
 
-/** Segmented light / dark / reading switcher for the editor header. */
 export function DocThemeSwitcher({
   value,
   onChange,
@@ -103,11 +94,6 @@ export function DocThemeSwitcher({
   );
 }
 
-/**
- * Global styles for the full-screen Quill editor surface. All colors are driven by the
- * --doc-* CSS variables set on .quill-fullscreen (see getDocThemeStyle), so switching the
- * preview theme instantly recolors the whole document surface.
- */
 export function DocEditorThemeStyles() {
   return (
     <style jsx global>{`

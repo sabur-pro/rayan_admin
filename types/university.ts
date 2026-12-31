@@ -1,5 +1,3 @@
-// src/types/university.ts
-
 export type LangCode = 'tj' | 'ru' | 'en' | 'uz' | 'kg' | "kz";
 
 export interface UniversityTranslation {
@@ -17,19 +15,11 @@ export interface UniversityTranslationsResponse {
   total_count: number;
 }
 
-/**
- * Тело запроса на создание университета
- */
 export interface CreateUniversityRequest {
   translations: UniversityTranslation[];
 }
 
-/**
- * Ответ сервера при создании университета — структура может отличаться в API,
- * поэтому здесь базовая типизация. Подправьте при наличии реального ответа.
- */
 export interface CreateUniversityResponse {
   id?: number | string;
   translations: UniversityTranslation[];
-  // Дополнительные поля (например created_at) можно добавить при необходимости
 }

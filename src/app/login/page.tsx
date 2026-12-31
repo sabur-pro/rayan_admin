@@ -16,7 +16,6 @@ export default function LoginPage() {
   const [formData, setFormData] = useState<LoginRequest>({
     login: '',
     password: '',
-    // role: 'admin',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

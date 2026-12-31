@@ -1,4 +1,3 @@
-// src/types/semester.ts
 export interface Semester {
   ID: number;
   Number: number;

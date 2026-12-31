@@ -1,4 +1,3 @@
-// notifications/page.tsx — раздел push-рассылок.
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -62,7 +61,7 @@ type FormState = {
   selectedUsers: SelectedUser[];
   subscriptionSeg: SubscriptionSeg;
   scheduleType: ScheduleType;
-  scheduledAt: string; // datetime-local value
+  scheduledAt: string;
   cronExpr: string;
   timezone: string;
   data: string;
@@ -101,7 +100,6 @@ export default function NotificationsPage() {
   const [form, setForm] = useState<FormState>(newForm());
   const [saving, setSaving] = useState(false);
 
-  // Справочники для таргетинга.
   const [universities, setUniversities] = useState<UniversityTranslation[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -111,7 +109,6 @@ export default function NotificationsPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [stats, setStats] = useState<PushStats | null>(null);
 
-  // Поиск пользователей (для точечной рассылки).
   const [userQuery, setUserQuery] = useState('');
   const [userResults, setUserResults] = useState<SelectedUser[]>([]);
   const [userSearching, setUserSearching] = useState(false);
@@ -139,8 +136,6 @@ export default function NotificationsPage() {
 
   useEffect(() => { loadCampaigns(); loadStats(); }, [loadCampaigns, loadStats]);
 
-  // Справочники (один раз). Загружаем независимо, чтобы сбой одного запроса
-  // не оставлял пустыми остальные списки.
   useEffect(() => {
     api.getUniversityTranslations(LANG_FETCH, 1, 100)
       .then((u) => setUniversities(u.data || []))
@@ -153,7 +148,6 @@ export default function NotificationsPage() {
       .catch((e) => console.error('semesters load failed', e));
   }, []);
 
-  // Факультеты — при выборе университета.
   useEffect(() => {
     if (form.audienceType !== 'users' || form.universityId <= 0) {
       setFaculties([]);
@@ -171,7 +165,6 @@ export default function NotificationsPage() {
     return () => { cancelled = true; };
   }, [form.audienceType, form.universityId]);
 
-  // Оценка охвата (дебаунс).
   const audiencePayload: CampaignAudience = useMemo(() => ({
     audience_type: form.audienceType,
     subscription_seg: form.audienceType === 'specific' ? 'all' : form.subscriptionSeg,
@@ -200,7 +193,6 @@ export default function NotificationsPage() {
     return () => { cancelled = true; clearTimeout(t); };
   }, [audiencePayload, showForm]);
 
-  // Поиск пользователей по логину (дебаунс).
   useEffect(() => {
     if (form.audienceType !== 'specific') return;
     const q = userQuery.trim();
@@ -247,7 +239,7 @@ export default function NotificationsPage() {
       facultyId: c.faculty_id ?? 0,
       courseId: c.course_id ?? 0,
       semesterId: c.semester_id ?? 0,
-      selectedUsers: [], // список конкретных юзеров при редактировании подгружать не будем — задаётся заново
+      selectedUsers: [],
       subscriptionSeg: c.subscription_seg,
       scheduleType: c.schedule_type,
       scheduledAt: c.scheduled_at ? toLocalInput(c.scheduled_at) : '',
@@ -365,7 +357,6 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* Статистика устройств */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Устройств с токеном', value: stats?.total_devices ?? '—', icon: <Users2 className="h-4 w-4" /> },
@@ -392,7 +383,6 @@ export default function NotificationsPage() {
           <CardContent className="p-4 sm:p-6 space-y-6">
             <h2 className="text-lg font-semibold">{form.id ? 'Редактировать рассылку' : 'Новая рассылка'}</h2>
 
-            {/* Тексты по языкам (табы) */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-muted-foreground">Текст уведомления (по языкам, ru — обязателен)</div>
               <div className="flex flex-wrap gap-1">
@@ -438,7 +428,6 @@ export default function NotificationsPage() {
               })()}
             </div>
 
-            {/* Аудитория */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-muted-foreground">Аудитория</div>
               <div className="flex flex-wrap gap-2">
@@ -553,7 +542,6 @@ export default function NotificationsPage() {
               </div>
             </div>
 
-            {/* Расписание */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-muted-foreground">Расписание</div>
               <div className="flex flex-wrap gap-2">
@@ -606,7 +594,6 @@ export default function NotificationsPage() {
               )}
             </div>
 
-            {/* Доп. данные */}
             <div>
               <label className="text-sm text-muted-foreground">Данные для перехода (JSON, необязательно)</label>
               <Input value={form.data} placeholder='{"screen":"Material","id":42}'
@@ -624,7 +611,6 @@ export default function NotificationsPage() {
         </Card>
       )}
 
-      {/* Список */}
       {loading ? (
         <div className="flex items-center justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : campaigns.length === 0 ? (
@@ -688,7 +674,6 @@ export default function NotificationsPage() {
   );
 }
 
-// ISO -> значение для <input type="datetime-local"> в локальном времени.
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return '';

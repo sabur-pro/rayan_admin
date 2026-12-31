@@ -1,4 +1,3 @@
-// src/app/edit/page.tsx
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -30,8 +29,6 @@ interface QuillInstance {
   format?: (name: string, value: unknown) => void;
   setSelection?: (index: number, length: number) => void;
   focus?: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  on?: (event: string, handler: (...args: any[]) => void) => void;
 }
 
 export default function PublicEditorPage() {
@@ -50,18 +47,13 @@ export default function PublicEditorPage() {
     (async () => {
       const Quill = (await import('quill')).default;
 
-      // Регистрируем размеры шрифта (px + произвольные значения)
       registerQuillSizes(Quill);
 
-      // Импортируем KaTeX для формул
       const katex = (await import('katex')).default;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (window as any).katex = katex;
+      Object.assign(window, { katex });
 
-      // Build toolbar container if not present
       const toolbarContainer = toolbarRef.current!;
       if (toolbarContainer && toolbarContainer.childElementCount === 0) {
-        // Quill toolbar expects specific button/select markup
         toolbarContainer.innerHTML = `
           <span class="ql-formats">
             <select class="ql-header">
@@ -107,26 +99,19 @@ export default function PublicEditorPage() {
       }
 
       if (editorHostRef.current && mounted) {
-        // Функция очистки текста от лишних пустых строк и фиксированной ширины
         const cleanPastedText = (node: Node, delta: { ops: Array<{ insert?: string; attributes?: Record<string, unknown> }> }) => {
           if (node instanceof HTMLElement) {
-            // Убираем inline стили, которые могут влиять на ширину
             node.style.removeProperty('width');
             node.style.removeProperty('max-width');
             node.style.removeProperty('min-width');
           }
 
-          // Обрабатываем текст: убираем множественные переносы строк
           if (delta.ops) {
             delta.ops = delta.ops.map((op) => {
               if (typeof op.insert === 'string') {
-                // Заменяем множественные пустые строки на одну
                 let text = op.insert;
-                // Убираем множественные переносы строк (более 2 подряд)
                 text = text.replace(/\n{3,}/g, '\n\n');
-                // Убираем пробелы в конце строк
                 text = text.replace(/[ \t]+\n/g, '\n');
-                // Убираем пробелы в начале строк (кроме первой)
                 text = text.replace(/\n[ \t]+/g, '\n');
                 return { ...op, insert: text };
               }
@@ -140,7 +125,7 @@ export default function PublicEditorPage() {
           theme: 'snow',
           placeholder: 'Начните печатать...',
           modules: {
-            formula: true, // Включаем модуль формул
+            formula: true,
             toolbar: {
               container: toolbarContainer,
               handlers: {
@@ -149,10 +134,8 @@ export default function PublicEditorPage() {
                   if (url) {
                     const range = this.quill.getSelection(true);
                     this.quill.insertEmbed(range.index, 'image', url, 'user');
-                    // Optional: prompt for width (%) to control size
                     const width = window.prompt('Ширина изображения (например, 50% или 300px):');
                     if (width) {
-                      // Quill renders <img>, set style on the inserted image
                       setTimeout(() => {
                         const imgs = editorHostRef.current!.getElementsByTagName('img');
                         const lastImg = imgs[imgs.length - 1];
@@ -171,25 +154,21 @@ export default function PublicEditorPage() {
               },
             },
             clipboard: {
-              matchVisual: false, // Отключаем визуальное соответствие
+              matchVisual: false,
               matchers: [
-                // Очистка текста при вставке
                 [Node.ELEMENT_NODE, cleanPastedText],
               ],
             },
           },
         });
 
-        // Добавляем обработчик paste для корректной вставки текста
         q.root.addEventListener('paste', (e: ClipboardEvent) => {
           const clipboardData = e.clipboardData;
           if (!clipboardData) return;
 
-          // Получаем HTML и plain text из буфера обмена
           const html = clipboardData.getData('text/html');
           const text = clipboardData.getData('text/plain');
 
-          // Если есть контент, обрабатываем вставку
           if (html || text) {
             e.preventDefault();
 
@@ -197,11 +176,8 @@ export default function PublicEditorPage() {
             const index = selection ? selection.index : 0;
 
             if (html) {
-              // Вставляем HTML-контент через clipboard API Quill
-              // Создаем временный элемент для очистки HTML
               const tempDiv = document.createElement('div');
               tempDiv.innerHTML = html;
-              // Убираем нежелательные стили
               const elements = tempDiv.querySelectorAll('*');
               elements.forEach((el) => {
                 if (el instanceof HTMLElement) {
@@ -212,7 +188,6 @@ export default function PublicEditorPage() {
               });
               q.clipboard.dangerouslyPasteHTML(index, tempDiv.innerHTML);
             } else if (text) {
-              // Очищаем текст от лишних переносов и вставляем
               const cleanedText = text
                 .replace(/\r\n/g, '\n')
                 .replace(/\r/g, '\n')
@@ -223,14 +198,11 @@ export default function PublicEditorPage() {
           }
         });
 
-        // Set initial content
         q.clipboard.dangerouslyPasteHTML('<h1>Новый документ</h1><p>Начните создание вашего документа здесь...</p>');
 
         quillRef.current = q as QuillInstance;
 
-        // Remember the last editor selection so the custom size input (which steals focus)
-        // can restore it before applying a size.
-        (q as QuillInstance).on?.('selection-change', (range: QuillRange | null) => {
+        q.on('selection-change', (range: QuillRange | null) => {
           if (range) lastRangeRef.current = range;
         });
       }
@@ -241,7 +213,6 @@ export default function PublicEditorPage() {
     };
   }, []);
 
-  // Скачать как JSON
   const handleDownloadDelta = () => {
     const delta = quillRef.current?.getContents() || {};
     const blob = new Blob([JSON.stringify(delta, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -256,7 +227,6 @@ export default function PublicEditorPage() {
     URL.revokeObjectURL(url);
   };
 
-  // Загрузить JSON файл
   const handleUploadJSON = () => {
     fileInputRef.current?.click();
   };
@@ -272,10 +242,8 @@ export default function PublicEditorPage() {
         const delta = JSON.parse(content);
 
         if (quillRef.current && delta.ops) {
-          // Загружаем Delta в Quill
           quillRef.current.setContents(delta);
 
-          // Обновляем имя файла
           const baseName = file.name.replace('.json', '');
           setFileName(baseName);
         } else {
@@ -288,11 +256,9 @@ export default function PublicEditorPage() {
     };
     reader.readAsText(file);
 
-    // Сбросить input для возможности повторной загрузки того же файла
     event.target.value = '';
   };
 
-  // Apply an arbitrary font size (in px) to the current selection / cursor
   const applyCustomSize = () => {
     const q = quillRef.current;
     const n = parseInt(customSize.trim(), 10);
@@ -318,7 +284,6 @@ export default function PublicEditorPage() {
   return (
     <div className="fixed inset-0 bg-background flex flex-col">
       <div className="w-full h-full bg-background flex flex-col">
-        {/* Верхняя панель */}
         <div className="border-b bg-background px-3 md:px-6 py-3 md:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2 md:gap-4 min-w-0">
             <h2 className="text-lg md:text-2xl font-bold">Создать документ</h2>
@@ -329,7 +294,6 @@ export default function PublicEditorPage() {
               className="px-3 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary w-36 md:max-w-xs"
               placeholder="Имя файла"
             />
-            {/* Custom font-size: type any px value and apply to the selection */}
             <div className="flex items-center gap-1" title="Свой размер шрифта (px)">
               <span className="text-xs text-muted-foreground">Размер</span>
               <input
@@ -386,9 +350,7 @@ export default function PublicEditorPage() {
           </div>
         </div>
 
-        {/* Main content area with editor */}
         <div className="flex-1 overflow-hidden flex">
-          {/* Редактор Quill */}
           <div className="flex-1 overflow-hidden flex flex-col quill-fullscreen" style={getDocThemeStyle(previewTheme)}>
             <div ref={toolbarRef} className="ql-toolbar ql-snow"></div>
             <div ref={editorHostRef} className="ql-container ql-snow" style={{ flex: 1 }}></div>

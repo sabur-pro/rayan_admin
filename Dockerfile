@@ -1,4 +1,3 @@
-# build stage
 FROM node:18-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
@@ -7,7 +6,6 @@ RUN OXIDE_VER=$(node -p "require('@tailwindcss/oxide/package.json').version") &&
 COPY . .
 RUN npm run build
 
-# runtime stage
 FROM node:18-alpine
 WORKDIR /app
 ENV NODE_ENV=production

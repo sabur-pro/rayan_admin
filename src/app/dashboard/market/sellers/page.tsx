@@ -208,7 +208,6 @@ export default function SellersPage() {
         </div>
       )}
 
-      {/* Модальное окно создания */}
       {showCreateModal && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" onClick={() => setShowCreateModal(false)}>
           <Card className="w-full max-w-md animate-in" onClick={(e) => e.stopPropagation()}>
@@ -257,7 +256,6 @@ export default function SellersPage() {
         </div>
       )}
 
-      {/* Модальное окно редактирования */}
       {editingSeller && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" onClick={() => setEditingSeller(null)}>
           <Card className="w-full max-w-md animate-in" onClick={(e) => e.stopPropagation()}>

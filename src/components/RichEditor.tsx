@@ -1,7 +1,3 @@
-// src/components/RichEditor.tsx
-// Компактный rich-text редактор (Quill) для текста уведомления.
-// Картинки не встраиваются как base64, а загружаются на сервер (галерея),
-// в контент вставляется только URL — чтобы не раздувать размер.
 'use client';
 
 import React, { useEffect, useRef } from 'react';
@@ -89,8 +85,6 @@ export default function RichEditor({ value, onChange, lang, placeholder }: RichE
       });
     })();
     return () => { cancelled = true; };
-    // Инициализируем один раз на маунт (переключение языка -> новый key -> ремаунт).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

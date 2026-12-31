@@ -1,4 +1,3 @@
-// components/SemesterList.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -31,7 +30,6 @@ export default function SemesterList() {
 
   useEffect(() => {
     fetchSemesters();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage]);
 
   const fetchSemesters = async () => {

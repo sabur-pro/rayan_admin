@@ -1,4 +1,3 @@
-// types/user.ts
 export interface User {
   id: number;
   login: string;
@@ -78,13 +77,11 @@ export interface SubscriptionQueryParams {
   validity?: 'active' | 'expired' | 'approaching' | '';
 }
 
-/** Users by subscription status; mutually exclusive, so they add up to total. */
 export interface SubscriptionStats {
   active: number;
   trial: number;
   no_subscription: number;
   expired: number;
   total: number;
-  /** @deprecated same as no_subscription */
   never_purchased: number;
 }

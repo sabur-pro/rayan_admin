@@ -1,5 +1,3 @@
-// types/review.ts
-
 export type ReviewStatus = 'in_processing' | 'accepted' | 'rejected';
 
 export interface Review {

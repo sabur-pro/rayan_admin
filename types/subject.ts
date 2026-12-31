@@ -1,4 +1,3 @@
-// src/types/subject.ts
 export interface Subject {
   id: number;
   semester_id: number;
@@ -11,8 +10,8 @@ export interface Subject {
     description: string;
     status: string;
   }>;
-  faculties: Array<any>;
-  materials: Array<any>;
+  faculties: unknown[];
+  materials: unknown[];
 }
 
 export interface SubjectResponse {

@@ -1,4 +1,3 @@
-// src/lib/audioTimecode.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 
 export interface AudioTimecode {
@@ -29,7 +28,6 @@ export interface UpdateAudioTimecodePayload {
   position?: number;
 }
 
-/** Получить таймкоды конкретного аудиофайла материала. */
 export async function getAudioTimecodes(
   materialId: number,
   langCode: string,
@@ -100,7 +98,6 @@ export async function deleteAudioTimecode(id: number): Promise<void> {
   }
 }
 
-/** "1:05" / "83" / "1:02:03" -> секунды. Возвращает null при неверном формате. */
 export function parseTimecode(input: string): number | null {
   const trimmed = input.trim();
   if (trimmed === '') return null;
@@ -112,7 +109,6 @@ export function parseTimecode(input: string): number | null {
   return seconds;
 }
 
-/** Секунды -> "1:05" / "1:02:03". */
 export function formatTimecode(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(s / 3600);

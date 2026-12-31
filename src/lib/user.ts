@@ -1,15 +1,12 @@
-// src/lib/user.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { UsersResponse, UsersQueryParams, Subscription, SubscriptionQueryParams, SubscriptionStats } from '../../types/user';
 
 export async function getUsers(params: UsersQueryParams): Promise<UsersResponse> {
   const searchParams = new URLSearchParams();
   
-  // Обязательные параметры
   searchParams.set('page', String(params.page));
   searchParams.set('limit', String(params.limit));
   
-  // Опциональные параметры
   if (params.role) {
     searchParams.set('role', params.role);
   }
@@ -53,11 +50,9 @@ export async function getUsers(params: UsersQueryParams): Promise<UsersResponse>
 export async function getSubscriptions(params: SubscriptionQueryParams): Promise<Subscription[]> {
   const searchParams = new URLSearchParams();
   
-  // Обязательные параметры
   searchParams.set('page', String(params.page));
   searchParams.set('limit', String(params.limit));
   
-  // Опциональные параметры
   if (params.start_date) {
     searchParams.set('start_date', params.start_date);
   }

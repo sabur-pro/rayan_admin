@@ -1,4 +1,3 @@
-// src/components/VisualMarkdownEditor.tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -48,7 +47,6 @@ export default function VisualMarkdownEditor({ isOpen, onClose }: VisualMarkdown
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex flex-col" onClick={handleClose}>
       <div className="w-full h-full bg-background" onClick={(e) => e.stopPropagation()}>
-        {/* Верхняя панель */}
         <div className="border-b bg-background px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4 flex-1">
             <h2 className="text-2xl font-bold">Редактор Markdown</h2>
@@ -78,7 +76,6 @@ export default function VisualMarkdownEditor({ isOpen, onClose }: VisualMarkdown
           </div>
         </div>
 
-        {/* Редактор на весь экран */}
         <div className="h-[calc(100vh-80px)] overflow-hidden">
           <MDEditor
             value={markdown}

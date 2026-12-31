@@ -1,4 +1,3 @@
-// src/lib/semester.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { SemesterResponse } from '../../types/semester';
 

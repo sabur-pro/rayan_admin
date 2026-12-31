@@ -1,4 +1,3 @@
-// src/components/AddUniversityForm.tsx
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -22,17 +21,12 @@ interface Props {
   onCreated: (created: CreateUniversityResponse) => void;
 }
 
-/**
- * Модальное окно с формой добавления университета.
- * Динамически создаёт поля для выбранных языков.
- */
 export default function AddUniversityForm({ onClose, onCreated }: Props) {
-  const [selectedLangs, setSelectedLangs] = useState<Set<string>>(new Set(['tj'])); // по умолчанию tj
+  const [selectedLangs, setSelectedLangs] = useState<Set<string>>(new Set(['tj']));
   const [values, setValues] = useState<Record<string, { name: string; description: string; status: string }>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Убедимся, что для выбранных языков всегда существуют записи в values
   const ensureValuesForSelected = () => {
     const next = { ...values };
     selectedLangs.forEach((lang) => {
@@ -45,7 +39,6 @@ export default function AddUniversityForm({ onClose, onCreated }: Props) {
 
   React.useEffect(() => {
     ensureValuesForSelected();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLangs]);
 
   const toggleLang = (code: string) => {

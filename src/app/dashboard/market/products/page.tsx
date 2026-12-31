@@ -36,7 +36,6 @@ export default function ProductsPage() {
   const [updating, setUpdating] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // Create form
   const [cName, setCName] = useState('');
   const [cDesc, setCDesc] = useState('');
   const [cCost, setCCost] = useState('');
@@ -52,7 +51,6 @@ export default function ProductsPage() {
   const [cImages, setCImages] = useState<File[]>([]);
   const [cPreviews, setCPreviews] = useState<string[]>([]);
 
-  // Edit form
   const [eName, setEName] = useState('');
   const [eDesc, setEDesc] = useState('');
   const [eCost, setECost] = useState('');
@@ -188,7 +186,6 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button onClick={() => router.push('/dashboard/market')} className="shrink-0 p-2 hover:bg-muted rounded-lg transition-colors">
@@ -261,7 +258,6 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {/* ===== CREATE MODAL ===== */}
       {showCreate && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => { setShowCreate(false); resetCreateForm(); }}>
           <Card className="w-full max-w-xl animate-in" onClick={e => e.stopPropagation()}>
@@ -321,7 +317,6 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {/* ===== EDIT MODAL ===== */}
       {editingProduct && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => setEditingProduct(null)}>
           <Card className="w-full max-w-xl animate-in" onClick={e => e.stopPropagation()}>

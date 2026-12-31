@@ -1,4 +1,3 @@
-// src/lib/http.ts
 import { getAuthCookie, setAuthCookie, removeAuthCookies } from '@/lib/cookies';
 import type { AuthResponse } from '../../types/auth';
 
@@ -60,9 +59,6 @@ async function doRefreshToken(): Promise<string> {
   }
 }
 
-/**
- * Fetch wrapper that injects Authorization header and tries refresh on 401.
- */
 export async function fetchWithAuth(input: RequestInfo, init?: RequestInit): Promise<Response> {
   let accessToken = getAuthCookie('ACCESS_TOKEN');
 

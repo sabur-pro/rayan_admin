@@ -1,4 +1,3 @@
-// users/page.tsx
 'use client';
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
@@ -29,7 +28,6 @@ const LANGS: { code: LangCode; label: string }[] = [
 
 type UserSubscriptionStatus = 'active' | 'trial' | 'no_subscription' | 'expired';
 
-/** Mutually exclusive — every user is in exactly one, so they add up to the total. */
 const USER_STATUSES: {
   value: UserSubscriptionStatus;
   label: string;
@@ -50,12 +48,9 @@ const ROLES = [
 ];
 
 export default function UsersPage() {
-  // Фильтры пользователей
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(50);
   const [role, setRole] = useState('user');
-  // '' = all languages. This filters users by their app language; names of
-  // universities/faculties/courses in the selectors are shown in displayLang.
   const [langCode, setLangCode] = useState<LangCode | ''>('');
   const displayLang: LangCode = langCode || 'ru';
   const [userStatus, setUserStatus] = useState<UserSubscriptionStatus | ''>('');
@@ -65,30 +60,25 @@ export default function UsersPage() {
   const [semesterId, setSemesterId] = useState<number>(0);
   const [loginSearch, setLoginSearch] = useState('');
 
-  // Данные для селекторов
   const [universities, setUniversities] = useState<UniversityTranslation[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [semesters, setSemesters] = useState<Semester[]>([]);
 
-  // Загрузка данных
   const [universitiesLoading, setUniversitiesLoading] = useState(false);
   const [facultiesLoading, setFacultiesLoading] = useState(false);
   const [coursesLoading, setCoursesLoading] = useState(false);
   const [semestersLoading, setSemestersLoading] = useState(false);
 
-  // Пользователи
   const [users, setUsers] = useState<User[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resettingUserIds, setResettingUserIds] = useState<Set<number>>(new Set());
 
-  // Табы
   const [activeTab, setActiveTab] = useState<'users' | 'subscriptions' | 'reviews'>('users');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Подписки
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [subsPage, setSubsPage] = useState(1);
   const [subsLimit] = useState(20);
@@ -105,7 +95,6 @@ export default function UsersPage() {
   const [updatingSubIds, setUpdatingSubIds] = useState<Set<number>>(new Set());
   const [proofPhotoModal, setProofPhotoModal] = useState<string | null>(null);
 
-  // Отзывы
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsPage, setReviewsPage] = useState(1);
   const [reviewsLimit] = useState(20);
@@ -114,7 +103,6 @@ export default function UsersPage() {
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [updatingReviewIds, setUpdatingReviewIds] = useState<Set<number>>(new Set());
 
-  // Функция расчёта периода подписки
   const calculatePeriod = (startDateStr: string, endDateStr: string): string => {
     const start = new Date(startDateStr).getTime();
     const end = new Date(endDateStr).getTime();
@@ -136,7 +124,6 @@ export default function UsersPage() {
     return parts.length > 0 ? parts.join(' ') : '0 секунд';
   };
 
-  // Функция расчёта оставшегося времени
   const calculateRemaining = (endDateStr: string): { text: string; isExpired: boolean } => {
     const now = Date.now();
     const end = new Date(endDateStr).getTime();
@@ -156,7 +143,6 @@ export default function UsersPage() {
     return { text: parts.length > 0 ? parts.join(' ') : 'Менее минуты', isExpired: false };
   };
 
-  // Обработчик сброса сессий пользователя
   const handleResetSessions = async (user: User) => {
     const confirmed = window.confirm(
       `Очистить сессии пользователя «${user.login}»?\n\nВсе устройства, на которых он сейчас авторизован, потеряют доступ к аккаунту, и он сможет войти заново на новом устройстве.`
@@ -179,12 +165,10 @@ export default function UsersPage() {
     }
   };
 
-  // Обработчик изменения статуса подписки
   const handleStatusChange = async (subId: number, newStatus: 'accepted' | 'denied') => {
     setUpdatingSubIds((prev) => new Set(prev).add(subId));
     try {
       await updateSubscriptionStatus(subId, newStatus);
-      // Обновляем статус в локальном состоянии
       setSubscriptions((prev) =>
         prev.map((sub) =>
           sub.id === subId ? { ...sub, status: newStatus } : sub
@@ -202,12 +186,10 @@ export default function UsersPage() {
     }
   };
 
-  // Обработчик изменения статуса отзыва
   const handleReviewStatusChange = async (reviewId: number, newStatus: ReviewStatus) => {
     setUpdatingReviewIds((prev) => new Set(prev).add(reviewId));
     try {
       await updateReviewStatus(reviewId, newStatus);
-      // Обновляем статус в локальном состоянии
       setReviews((prev) =>
         prev.map((review) =>
           review.id === reviewId ? { ...review, status: newStatus } : review
@@ -225,7 +207,6 @@ export default function UsersPage() {
     }
   };
 
-  // Загрузка университетов
   useEffect(() => {
     let cancelled = false;
     async function loadUniversities() {
@@ -243,7 +224,6 @@ export default function UsersPage() {
     return () => { cancelled = true; };
   }, [displayLang]);
 
-  // Загрузка факультетов
   useEffect(() => {
     if (universityId <= 0) {
       setFaculties([]);
@@ -266,7 +246,6 @@ export default function UsersPage() {
     return () => { cancelled = true; };
   }, [universityId, displayLang]);
 
-  // Загрузка курсов
   useEffect(() => {
     let cancelled = false;
     async function loadCourses() {
@@ -284,7 +263,6 @@ export default function UsersPage() {
     return () => { cancelled = true; };
   }, [displayLang]);
 
-  // Загрузка семестров
   useEffect(() => {
     let cancelled = false;
     async function loadSemesters() {
@@ -302,7 +280,6 @@ export default function UsersPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Загрузка пользователей
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -352,7 +329,6 @@ export default function UsersPage() {
     return res;
   }
 
-  // Загрузка статистики подписок
   const loadSubsStats = useCallback(async () => {
     setSubsStatsLoading(true);
     try {
@@ -365,12 +341,10 @@ export default function UsersPage() {
     }
   }, []);
 
-  // Счётчики статусов на вкладке «Пользователи»
   useEffect(() => {
     if (activeTab === 'users') loadSubsStats();
   }, [activeTab, loadSubsStats]);
 
-  // Загрузка подписок
   const loadSubscriptionsData = useCallback(async (pageNum: number, append = false) => {
     if (subsLoadingMore.current) return;
     if (!append) setSubsLoading(true);
@@ -400,7 +374,6 @@ export default function UsersPage() {
     }
   }, [subsLimit, startDate, endDate, validity]);
 
-  // Загрузка подписок при переключении таба
   useEffect(() => {
     if (activeTab === 'subscriptions') {
       setSubscriptions([]);
@@ -411,7 +384,6 @@ export default function UsersPage() {
     }
   }, [activeTab, startDate, endDate, validity, loadSubscriptionsData, loadSubsStats]);
 
-  // Загрузка отзывов
   const loadReviewsData = useCallback(async () => {
     setReviewsLoading(true);
     setReviewsError(null);
@@ -432,7 +404,6 @@ export default function UsersPage() {
     }
   }, [reviewsPage, reviewsLimit]);
 
-  // Загрузка отзывов при переключении таба
   useEffect(() => {
     if (activeTab === 'reviews') {
       loadReviewsData();
@@ -441,7 +412,6 @@ export default function UsersPage() {
 
   const reviewsTotalPages = useMemo(() => Math.max(1, Math.ceil(reviewsTotalCount / reviewsLimit)), [reviewsTotalCount, reviewsLimit]);
 
-  // Infinity scroll
   useEffect(() => {
     if (activeTab !== 'subscriptions') return;
     const observer = new IntersectionObserver(
@@ -494,7 +464,6 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold mb-2">Пользователи</h1>
@@ -537,10 +506,8 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Контент для Пользователей */}
       {activeTab === 'users' && (
         <>
-          {/* Статусы пользователей — клик по карточке фильтрует список */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {USER_STATUSES.map((st) => {
               const selected = userStatus === st.value;
@@ -749,10 +716,8 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* Контент для Подписок */}
       {activeTab === 'subscriptions' && (
         <>
-          {/* Статистика */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {[
               ...USER_STATUSES.map((st) => ({ label: st.label, value: subsStats?.[st.value], color: st.color, bg: st.bg })),
@@ -768,7 +733,6 @@ export default function UsersPage() {
             ))}
           </div>
 
-          {/* Фильтры */}
           <Card className="glass">
             <CardContent className="p-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -806,7 +770,6 @@ export default function UsersPage() {
                 </div>
               </div>
 
-              {/* Статус по времени */}
               <div className="flex flex-col gap-2">
                 <span className="text-sm text-muted-foreground">Статус по времени</span>
                 <div className="flex flex-wrap gap-2">
@@ -906,7 +869,6 @@ export default function UsersPage() {
                       Курс: {sub.user?.course_id > 0 ? 7 - sub.user.course_id : '-'} • Семестр: {sub.user?.semester_id || '-'}
                     </div>
 
-                    {/* Кнопки управления для pending */}
                     {sub.status === 'pending' && (
                       <div className="mt-4 pt-3 border-t flex gap-2">
                         <button
@@ -941,7 +903,6 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* Контент для Отзывов */}
       {activeTab === 'reviews' && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -1034,14 +995,12 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* Модальное окно для просмотра чека */}
       {proofPhotoModal && (
         <div
           className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 overflow-auto"
           onClick={() => setProofPhotoModal(null)}
         >
           <div className="relative flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            {/* Кнопка закрытия */}
             <button
               onClick={() => setProofPhotoModal(null)}
               className="fixed top-4 right-4 z-50 bg-white/10 hover:bg-white/20 rounded-full p-2 text-white transition-colors"
@@ -1049,7 +1008,6 @@ export default function UsersPage() {
               <X className="h-6 w-6" />
             </button>
 
-            {/* Заголовок */}
             <div className="mb-4 flex items-center gap-4">
               <span className="text-white font-medium">Чек оплаты</span>
               <a
@@ -1062,7 +1020,6 @@ export default function UsersPage() {
               </a>
             </div>
 
-            {/* Изображение */}
             <img
               src={proofPhotoModal}
               alt="Чек оплаты"

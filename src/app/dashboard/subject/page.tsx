@@ -1,4 +1,3 @@
-// src/app/dashboard/subject/page.tsx
 'use client';
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
@@ -116,7 +115,6 @@ export default function SubjectPage() {
 
   const handleSubjectCreated = () => {
     setIsModalOpen(false);
-    // Перезагружаем список с сервера
     loadSubjects(1, false);
   };
 

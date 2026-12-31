@@ -1,4 +1,3 @@
-// src/lib/subject.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { SubjectResponse } from '../../types/subject';
 

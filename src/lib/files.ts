@@ -1,4 +1,3 @@
-// src/lib/files.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 
 export interface UploadedFile {
@@ -16,9 +15,6 @@ export interface FilesResponse {
   };
 }
 
-/**
- * Upload a file to the server
- */
 export async function uploadFile(file: File, lang: string): Promise<UploadedFile> {
   const formData = new FormData();
   formData.append('file', file);
@@ -27,7 +23,6 @@ export async function uploadFile(file: File, lang: string): Promise<UploadedFile
   const response = await fetchWithAuth(`${API_BASE_URL}/files/upload`, {
     method: 'POST',
     body: formData,
-    // Don't set Content-Type for multipart/form-data - browser will set it with boundary
   });
 
   if (!response.ok) {
@@ -38,9 +33,6 @@ export async function uploadFile(file: File, lang: string): Promise<UploadedFile
   return response.json();
 }
 
-/**
- * Fetch suspended files with pagination
- */
 export async function fetchSuspendedFiles(
   lang: string,
   page = 1,
@@ -59,9 +51,6 @@ export async function fetchSuspendedFiles(
   return response.json();
 }
 
-/**
- * Delete an uploaded file by its path
- */
 export async function deleteFile(path: string): Promise<void> {
   const response = await fetchWithAuth(`${API_BASE_URL}/files`, {
     method: 'DELETE',

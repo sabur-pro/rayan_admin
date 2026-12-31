@@ -1,4 +1,3 @@
-// src/lib/university.ts
 import { fetchWithAuth, API_BASE_URL } from '@/lib/http';
 import type { CreateUniversityRequest, CreateUniversityResponse } from '../../types/university';
 

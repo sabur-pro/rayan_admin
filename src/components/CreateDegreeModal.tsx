@@ -1,4 +1,3 @@
-// src/components/CreateDegreeModal.tsx
 'use client';
 
 import React, { JSX, useMemo, useState } from 'react';
@@ -71,7 +70,6 @@ export default function CreateDegreeModal({ isOpen, onClose, onCreated }: Props)
       setSubmitting(true);
       const created = await createDegree(payload);
       onCreated?.(created);
-      // reset form to defaults
       setTranslations(DEFAULT_LANGS.map((lc) => ({ lang_code: lc, name: '', description: '', status: 'active' })));
       onClose();
     } catch (err) {
@@ -119,14 +117,12 @@ export default function CreateDegreeModal({ isOpen, onClose, onCreated }: Props)
                     onChange={(e) => updateTranslation(idx, { lang_code: e.target.value })}
                     className="rounded-md border px-2 py-1 bg-transparent"
                   >
-                    {/* include current value plus unused languages */}
                     <option value={t.lang_code}>{t.lang_code.toUpperCase()}</option>
                     {availableLangs.map((lc) => (
                       <option key={lc} value={lc}>
                         {lc.toUpperCase()}
                       </option>
                     ))}
-                    {/* also offer all others (in case the current one already equals) */}
                     {ALL_LANGS.filter((a) => a !== t.lang_code && !availableLangs.includes(a)).map((lc) => (
                       <option key={lc} value={lc}>
                         {lc.toUpperCase()}

@@ -1,10 +1,6 @@
-// src/lib/material.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { MaterialTypeResponse, MaterialResponse } from '../../types/material';
 
-/**
- * Получает список типов материалов для конкретного предмета
- */
 export async function getMaterialTypes({
   lang_code,
   subject_id,
@@ -31,9 +27,6 @@ export async function getMaterialTypes({
   return response.json();
 }
 
-/**
- * Получает список всех типов материалов (без фильтра по subject_id)
- */
 export async function getAllMaterialTypes({
   lang_code,
   page = 1,
@@ -58,9 +51,6 @@ export async function getAllMaterialTypes({
   return response.json();
 }
 
-/**
- * Получает список материалов с фильтрацией
- */
 export async function getMaterials({
   lang_code,
   course_id,

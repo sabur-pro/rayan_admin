@@ -1,4 +1,3 @@
-// src/components/WysiwygEditor.tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -71,7 +70,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
       codeBlockStyle: 'fenced',
     });
     
-    // Настройка конвертации таблиц
     turndownService.addRule('table', {
       filter: 'table',
       replacement: function (content: string) {
@@ -91,7 +89,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
     URL.revokeObjectURL(url);
   };
 
-  // Скачать как JSON (TipTap формат)
   const handleDownloadJSON = () => {
     if (!editor) return;
     
@@ -108,7 +105,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
     URL.revokeObjectURL(url);
   };
 
-  // Загрузить JSON файл
   const handleUploadJSON = () => {
     fileInputRef.current?.click();
   };
@@ -123,10 +119,8 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
         const content = e.target?.result as string;
         const json = JSON.parse(content);
         
-        // Загружаем JSON в TipTap
         editor.commands.setContent(json);
         
-        // Обновляем имя файла
         const baseName = file.name.replace('.tiptap.json', '').replace('.json', '');
         setFileName(baseName);
       } catch (error) {
@@ -136,7 +130,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
     };
     reader.readAsText(file);
     
-    // Сбросить input
     event.target.value = '';
   };
 
@@ -192,7 +185,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex flex-col">
       <div className="w-full h-full bg-background flex flex-col">
-        {/* Верхняя панель */}
         <div className="border-b bg-background px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 flex-1">
             <h2 className="text-2xl font-bold">Создать документ</h2>
@@ -244,9 +236,7 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
           </div>
         </div>
 
-        {/* Панель инструментов */}
         <div className="border-b bg-accent/20 px-4 py-3 flex items-center gap-2 overflow-x-auto shrink-0">
-          {/* Заголовки */}
           <button
             onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
             className={`toolbar-btn ${editor.isActive('heading', { level: 1 }) ? 'bg-primary text-primary-foreground' : ''}`}
@@ -271,7 +261,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          {/* Форматирование текста */}
           <button
             onClick={() => editor.chain().focus().toggleBold().run()}
             className={`toolbar-btn ${editor.isActive('bold') ? 'bg-primary text-primary-foreground' : ''}`}
@@ -289,7 +278,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          {/* Выравнивание */}
           <button
             onClick={() => editor.chain().focus().setTextAlign('left').run()}
             className={`toolbar-btn ${editor.isActive({ textAlign: 'left' }) ? 'bg-primary text-primary-foreground' : ''}`}
@@ -314,7 +302,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          {/* Списки */}
           <button
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             className={`toolbar-btn ${editor.isActive('bulletList') ? 'bg-primary text-primary-foreground' : ''}`}
@@ -332,7 +319,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          {/* Изображения и таблицы */}
           <button
             onClick={addImage}
             className="toolbar-btn"
@@ -350,7 +336,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          {/* Управление таблицей */}
           <button
             onClick={addTableRow}
             className="toolbar-btn text-xs px-2"
@@ -385,7 +370,6 @@ export default function WysiwygEditor({ isOpen, onClose }: WysiwygEditorProps) {
           </button>
         </div>
 
-        {/* Редактор */}
         <div className="flex-1 overflow-auto bg-background">
           <div className="max-w-5xl mx-auto py-8">
             <EditorContent editor={editor} className="wysiwyg-editor" />

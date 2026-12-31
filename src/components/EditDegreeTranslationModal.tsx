@@ -1,4 +1,3 @@
-// src/components/EditDegreeTranslationModal.tsx
 'use client';
 
 import React, { JSX, useEffect, useState } from 'react';

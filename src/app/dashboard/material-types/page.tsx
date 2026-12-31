@@ -1,4 +1,3 @@
-// src/app/dashboard/material-types/page.tsx
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -9,7 +8,6 @@ import type { MaterialType } from '../../../../types/material';
 import { FileText, BookOpen, FileImage, Video, Plus } from 'lucide-react';
 import CreateMaterialModal from '@/components/CreateMaterialModal';
 
-// Иконки для разных типов материалов
 const getIconForMaterialType = (name: string) => {
   const lowerName = name.toLowerCase();
   if (lowerName.includes('конспект') || lowerName.includes('lecture')) {
@@ -162,7 +160,6 @@ export default function MaterialTypesPage() {
         )}
       </div>
 
-      {/* Модальное окно для создания материала */}
       <CreateMaterialModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}

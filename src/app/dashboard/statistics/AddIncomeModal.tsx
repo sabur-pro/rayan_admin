@@ -10,8 +10,6 @@ interface AddIncomeModalProps {
   onSubmit: (data: { amount: number; description: string; date: string }) => Promise<void>;
 }
 
-// Market and subscription income is recorded automatically; this is for other
-// manual income (category = manual on the backend).
 export function AddIncomeModal({ isOpen, onClose, onSubmit }: AddIncomeModalProps) {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');

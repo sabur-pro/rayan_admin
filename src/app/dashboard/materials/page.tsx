@@ -1,4 +1,3 @@
-// src/app/dashboard/materials/page.tsx
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -94,7 +93,6 @@ export default function MaterialsPage() {
         throw new Error(`Не удалось удалить материал: ${response.status} ${text}`);
       }
 
-      // Обновляем список материалов после удаления
       loadMaterials();
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Ошибка при удалении материала');
@@ -105,7 +103,6 @@ export default function MaterialsPage() {
 
   return (
     <div className="space-y-6">
-      {/* AI Exam format guide — shown only for type 10 */}
       {material_type_id === 10 && (
         <div className="rounded-xl border-2 border-purple-400 bg-purple-50 dark:bg-purple-950/30 p-5 space-y-4">
           <div className="flex items-center gap-2">
@@ -278,7 +275,6 @@ export default function MaterialsPage() {
         )}
       </div>
 
-      {/* Модальное окно для просмотра материала */}
       {selectedMaterial && (
         <MaterialViewer 
           material={selectedMaterial} 
@@ -287,7 +283,6 @@ export default function MaterialsPage() {
         />
       )}
 
-      {/* Модальное окно для создания материала */}
       <CreateMaterialModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -297,7 +292,6 @@ export default function MaterialsPage() {
         onMaterialCreated={loadMaterials}
       />
 
-      {/* Модальное окно для редактирования материала */}
       <EditMaterialModal
         isOpen={!!editingMaterial}
         onClose={() => setEditingMaterial(null)}
@@ -309,7 +303,6 @@ export default function MaterialsPage() {
   );
 }
 
-// Компонент для просмотра материала
 interface MaterialViewerProps {
   material: Material;
   langCode: string;
@@ -335,7 +328,6 @@ function MaterialViewer({ material, langCode, onClose }: MaterialViewerProps) {
         className="bg-background rounded-lg shadow-2xl max-w-6xl w-full max-h-[90dvh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Заголовок */}
         <div className="p-3 sm:p-4 border-b flex items-center justify-between">
           <div className="flex-1 min-w-0">
             <h2 className="text-lg sm:text-xl font-bold">{translation.name}</h2>
@@ -349,7 +341,6 @@ function MaterialViewer({ material, langCode, onClose }: MaterialViewerProps) {
           </button>
         </div>
 
-        {/* Навигация по файлам */}
         {translation.paths.length > 1 && (
           <div className="p-3 border-b bg-accent/5">
             <div className="flex items-center gap-2 overflow-x-auto">
@@ -373,7 +364,6 @@ function MaterialViewer({ material, langCode, onClose }: MaterialViewerProps) {
           </div>
         )}
 
-        {/* Контент */}
         <div className="flex-1 overflow-auto p-3 sm:p-4">
           <FileViewer 
             filePath={currentPath} 
@@ -381,7 +371,6 @@ function MaterialViewer({ material, langCode, onClose }: MaterialViewerProps) {
           />
         </div>
 
-        {/* Футер с действиями */}
         <div className="p-3 sm:p-4 border-t bg-accent/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-sm text-muted-foreground">
             <span className="font-medium">Курс:</span> {material.course.number} • 

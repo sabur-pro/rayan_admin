@@ -1,4 +1,3 @@
-// src/components/EditMaterialModal.tsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -69,7 +68,6 @@ export default function EditMaterialModal({
     setDeletingFile(path);
     setError(null);
     try {
-      // Убираем базовый URL, оставляя только относительный путь (uploads/images/...)
       const relativePath = path.replace(`${API_BASE_URL}/`, '');
       const response = await fetchWithAuth(`${API_BASE_URL}/files`, {
         method: 'DELETE',
@@ -122,7 +120,6 @@ export default function EditMaterialModal({
         throw new Error(`Ошибка при обновлении материала: ${response.status} ${errorText}`);
       }
 
-      // Обновление прошло успешно
       onMaterialUpdated();
       handleClose();
     } catch (err) {
@@ -150,7 +147,6 @@ export default function EditMaterialModal({
       formData.append('material_id', material.id.toString());
       formData.append('lang_code', langCode);
 
-      // Добавляем все файлы
       files.forEach((file) => {
         formData.append('files', file);
       });
@@ -165,7 +161,6 @@ export default function EditMaterialModal({
         throw new Error(`Ошибка при загрузке файлов: ${response.status} ${errorText}`);
       }
 
-      // Успешно загружено
       setFiles([]);
       onMaterialUpdated();
     } catch (err) {
@@ -262,7 +257,6 @@ export default function EditMaterialModal({
               </select>
             </div>
 
-            {/* Существующие файлы */}
             {translation?.paths && translation.paths.length > 0 && (
               <div>
                 <label className="block text-sm font-medium mb-2">
@@ -295,7 +289,6 @@ export default function EditMaterialModal({
               </div>
             )}
 
-            {/* Книги: правка документа и его оглавления */}
             {translation?.paths && translation.paths.filter(isBookDocument).length > 0 && (
               <div>
                 <label className="block text-sm font-medium mb-2">
@@ -328,7 +321,6 @@ export default function EditMaterialModal({
               </div>
             )}
 
-            {/* Таймкоды для аудио/видео файлов */}
             {translation?.paths && translation.paths.filter((p) => isAudioFile(p) || isVideoFile(p)).length > 0 && (
               <div>
                 <label className="block text-sm font-medium mb-2">
@@ -375,7 +367,6 @@ export default function EditMaterialModal({
             </div>
           </form>
 
-          {/* Секция загрузки файлов */}
           <div className="mt-6 pt-6 border-t">
             <h3 className="text-lg font-semibold mb-4">Загрузка файлов</h3>
 

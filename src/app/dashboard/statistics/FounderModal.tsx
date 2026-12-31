@@ -8,8 +8,8 @@ import type { Founder } from '../../../../types/finance';
 interface FounderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  founder?: Founder | null; // when set -> edit mode
-  takenShare: number; // sum of other founders' shares
+  founder?: Founder | null;
+  takenShare: number;
   onSubmit: (data: { name: string; share: number }) => Promise<void>;
 }
 

@@ -1,7 +1,6 @@
 export interface LoginRequest {
   login: string;
   password: string;
-  // role: 'admin';
 }
 
 export interface AuthResponse {

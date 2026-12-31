@@ -27,7 +27,6 @@ export default function MarketPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('banners');
   const academic = useAcademicData();
 
-  // ===== BANNERS =====
   const [banners, setBanners] = useState<Banner[]>([]);
   const [bannerTotal, setBannerTotal] = useState(0);
   const [bannerPage, setBannerPage] = useState(1);
@@ -51,7 +50,6 @@ export default function MarketPage() {
   const [ebSem, setEbSem] = useState('');
   const [bannerUpdating, setBannerUpdating] = useState(false);
 
-  // ===== CATEGORIES =====
   const [categories, setCategories] = useState<Category[]>([]);
   const [catTotal, setCatTotal] = useState(0);
   const [catPage, setCatPage] = useState(1);
@@ -92,7 +90,6 @@ export default function MarketPage() {
     if (role === 'admin') getSellers(1, 100).then(res => setAllSellers(res.data || [])).catch(() => {});
   }, [role]);
 
-  // ===== BANNER LOGIC =====
   const loadBanners = useCallback(async () => {
     setBannerLoading(true); setBannerError(null);
     try { const res = await getBanners(bannerPage, LIMIT); setBanners(res.data || []); setBannerTotal(res.total_count); }
@@ -155,7 +152,6 @@ export default function MarketPage() {
 
   const resetBannerForm = () => { setBannerImage(null); setBannerPreview(null); setBannerDesc(''); setBannerUni(''); setBannerFac(''); setBannerCourse(''); setBannerSem(''); };
 
-  // ===== CATEGORY LOGIC =====
   const loadCategories = useCallback(async () => {
     setCatLoading(true); setCatError(null);
     try { const res = await getCategories(catPage, LIMIT); setCategories(res.data || []); setCatTotal(res.total_count); }
@@ -265,7 +261,6 @@ export default function MarketPage() {
         <button onClick={() => setActiveTab('categories')} className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${activeTab === 'categories' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}><LayoutGrid className="h-4 w-4" />Категории</button>
       </div>
 
-      {/* BANNERS TAB */}
       {activeTab === 'banners' && (
         <>
           {bannerLoading && <div className="text-center py-12 text-muted-foreground">Загрузка...</div>}
@@ -300,7 +295,6 @@ export default function MarketPage() {
         </>
       )}
 
-      {/* CATEGORIES TAB */}
       {activeTab === 'categories' && (
         <>
           {catLoading && <div className="text-center py-12 text-muted-foreground">Загрузка...</div>}
@@ -344,7 +338,6 @@ export default function MarketPage() {
         </>
       )}
 
-      {/* BANNER CREATE MODAL */}
       {showBannerModal && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => { setShowBannerModal(false); resetBannerForm(); }}>
           <Card className="w-full max-w-lg animate-in" onClick={e => e.stopPropagation()}>
@@ -371,7 +364,6 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* BANNER EDIT MODAL */}
       {editingBanner && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => setEditingBanner(null)}>
           <Card className="w-full max-w-lg animate-in" onClick={e => e.stopPropagation()}>
@@ -391,7 +383,6 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* CATEGORY CREATE MODAL */}
       {showCatModal && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => { setShowCatModal(false); resetCatForm(); }}>
           <Card className="w-full max-w-lg animate-in" onClick={e => e.stopPropagation()}>
@@ -420,7 +411,6 @@ export default function MarketPage() {
         </div>
       )}
 
-      {/* CATEGORY EDIT MODAL */}
       {editingCat && (
         <div className="modal-overlay fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 overflow-y-auto" onClick={() => setEditingCat(null)}>
           <Card className="w-full max-w-lg animate-in" onClick={e => e.stopPropagation()}>

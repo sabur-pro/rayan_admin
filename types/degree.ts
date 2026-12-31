@@ -1,4 +1,3 @@
-// src/types/degree.ts
 export type LangCode = 'tj' | 'ru' | 'en' | 'uz' | 'kg' | 'kz';
 
 export interface DegreeTranslation {
@@ -11,8 +10,8 @@ export interface DegreeTranslation {
 export interface DegreeItem {
   id: number;
   translations: DegreeTranslation[];
-  created_at: string; // ISO datetime
-  updated_at: string; // ISO datetime
+  created_at: string;
+  updated_at: string;
 }
 
 export interface DegreeTranslationsResponse {
@@ -22,9 +21,6 @@ export interface DegreeTranslationsResponse {
   total_count: number;
 }
 
-/**
- * Request body for creating a degree
- */
 export interface DegreeCreateRequest {
   translations: DegreeTranslation[];
 }

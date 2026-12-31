@@ -1,4 +1,3 @@
-// src/types/faculty.ts
 export interface Faculty {
   id: number;
   university_id: number;

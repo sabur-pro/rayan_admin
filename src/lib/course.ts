@@ -1,4 +1,3 @@
-// src/lib/course.ts
 import { API_BASE_URL, fetchWithAuth } from '@/lib/http';
 import type { CourseResponse } from '../../types/course';
 

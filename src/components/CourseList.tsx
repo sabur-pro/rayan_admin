@@ -1,4 +1,3 @@
-// components/CourseList.tsx (исправленная версия)
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -74,7 +73,6 @@ export default function CourseList() {
 
   useEffect(() => {
     fetchCourses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, limit, numberFilter, langCodeFilter]);
 
   const handlePageChange = (newPage: number) => {
@@ -108,7 +106,6 @@ export default function CourseList() {
         </button>
       </div>
 
-      {/* Фильтры */}
       <div className="flex flex-col sm:flex-row gap-4 mb-6 p-4 bg-card rounded-lg border">
         <div className="flex-1">
           <label className="block text-sm font-medium mb-2">Номер курса</label>
@@ -153,7 +150,6 @@ export default function CourseList() {
         </div>
       </div>
 
-      {/* Состояние загрузки */}
       {loading && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Array.from({ length: limit }).map((_, i) => (
@@ -169,14 +165,12 @@ export default function CourseList() {
         </div>
       )}
 
-      {/* Сообщение об ошибке */}
       {error && (
         <div className="p-4 mb-4 rounded-md bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200">
           {error}
         </div>
       )}
 
-      {/* Список курсов */}
       {!loading && !error && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -197,7 +191,6 @@ export default function CourseList() {
                   </div>
                 </div>
                 
-                {/* Исправление ошибки: добавлена проверка на существование translations */}
                 {(course.translations || [])
                   .filter((t) => t.lang_code === langCodeFilter)
                   .map((translation) => (
@@ -226,7 +219,6 @@ export default function CourseList() {
             ))}
           </div>
 
-          {/* Пагинация */}
           {totalPages > 1 && (
             <div className="flex flex-wrap justify-center items-center gap-2 mt-6">
               <button
